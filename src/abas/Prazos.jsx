@@ -7,7 +7,7 @@ export default function Prazos({ area }) {
   const { avisos, items, bib, ativos: todosAtivos, cargo, trocar, ir, setCron, cron, avisar } = useApp(), h = hoje(), ativos = todosAtivos.filter((c) => !area || c.area === area), dias = (c) => (ehData(c.prova) ? dif(h, c.prova) : null);
   const grupos = [...ativos.reduce((m, c) => m.set(c.grupo + c.prova, m.get(c.grupo + c.prova) || c), new Map()).values()];
   const provas = grupos.filter((c) => dias(c) != null && dias(c) >= 0).sort((a, b) => (a.prova < b.prova ? -1 : 1));
-  const inscs = [...grupos, ...avisos.mests.filter((a) => !area || areaDe(a) === area)].filter((c) => ehData(c.inscAte) && c.inscAte >= h && !(c.grupo && items[chaveData(c, "insc")]?.ok)).sort((a, b) => (a.inscAte < b.inscAte ? -1 : 1));
+  const inscs = [...grupos, ...[...avisos.mests, ...avisos.cursos].filter((a) => !area || areaDe(a) === area)].filter((c) => ehData(c.inscAte) && c.inscAte >= h && !(c.grupo && items[chaveData(c, "insc")]?.ok)).sort((a, b) => (a.inscAte < b.inscAte ? -1 : 1));
   // Dois cargos do mesmo concurso contam uma vez.
   const topicos = new Map(), porMat = {};
   for (const c of ativos) if (!(dias(c) < 0)) for (const e of c.materias) for (const k of e.top) { if (!topicos.has(k)) topicos.set(k, { k, e, cs: new Map() }); if (!topicos.get(k).cs.has(c.grupo)) topicos.get(k).cs.set(c.grupo, c); }
@@ -25,7 +25,7 @@ export default function Prazos({ area }) {
           {!provas.length && <Vazio>Nenhuma prova com data marcada.</Vazio>}
         </Cartao>
         <Cartao titulo="Prazos de inscrição">
-          {inscs.map((c) => <div className="linha" key={c.id}><span>{c.orgao}<small>{c.grupo ? "" : "Mestrado, "}{c.inscDe > h ? `abre em ${bs(c.inscDe)}` : `termina ${emDias(c.inscAte)}`}</small></span><b className={dif(h, c.inscAte) <= 7 ? "total urgente" : "total"}>{bs(c.inscAte)}</b></div>)}
+          {inscs.map((c) => <div className="linha" key={c.id}><span>{c.orgao}<small>{c.grupo ? "" : c.id.startsWith("curso-") ? "Curso, " : "Mestrado, "}{c.inscDe > h ? `abre em ${bs(c.inscDe)}` : `termina ${emDias(c.inscAte)}`}</small></span><b className={dif(h, c.inscAte) <= 7 ? "total urgente" : "total"}>{bs(c.inscAte)}</b></div>)}
           {!inscs.length && <Vazio>Nenhuma inscrição pela frente.</Vazio>}
         </Cartao>
       </div>

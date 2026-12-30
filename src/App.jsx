@@ -28,7 +28,7 @@ const GRUPOS = [
 const ABAS = GRUPOS.flat(), GERAIS = ["dashboard", "avisos", "radar", "ajustes"];
 const TEXTOS = {
   hoje: "Seu dia de estudo em um só lugar", conteudo: "Tópicos do edital e o que já foi estudado", planejamento: "Quanto e o que estudar em cada dia", revisoes: "Cada estudo volta na hora certa",
-  historico: "Tudo o que você já registrou", desempenho: "Acompanhe sua evolução nos estudos", datas: "Prazos e etapas do concurso", dashboard: "Como você está estudando", avisos: "Editais novos e mudanças de data", radar: "Seus concursos e mestrados", ajustes: "Seu nome, suas metas e seus dados",
+  historico: "Tudo o que você já registrou", desempenho: "Acompanhe sua evolução nos estudos", datas: "Prazos e etapas do concurso", dashboard: "Como você está estudando", avisos: "Novidades e mudanças de data", radar: "Seus concursos, mestrados e cursos", ajustes: "Seu nome, suas metas e seus dados",
 };
 const abaDoLink = () => { const h = location.hash.slice(1); return ABAS.some((a) => a[0] === h) ? h : "hoje"; };
 

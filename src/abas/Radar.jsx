@@ -5,7 +5,7 @@ import { Barras, BotaoApagar, Campo, FiltroArea, Numeros, Segmentos, Selo, Vazio
 import { pedir } from "../rota.js";
 import { areaDe } from "../avisos.js";
 import Prazos from "./Prazos.jsx";
-import Mestrados from "./Mestrados.jsx";
+import Formacao from "./Formacao.jsx";
 import FormConcurso from "./FormConcurso.jsx";
 
 const PERIODOS = [["", "Qualquer data"], ["30", "Próximos 30 dias"], ["60", "Próximos 60 dias"], ["90", "Próximos 90 dias"], ["semdata", "Sem data de prova"], ["passou", "Já realizadas"]];
@@ -17,9 +17,9 @@ export default function Radar() {
   const nArq = todos.filter((c) => c.arq).length, verArq = arq && nArq > 0, n = (c) => (ehData(c.prova) ? dif(hoje(), c.prova) : null);
   const noPeriodo = (c) => { const x = n(c); return !periodo ? true : periodo === "semdata" ? x == null : periodo === "passou" ? x != null && x < 0 : x != null && x >= 0 && x <= +periodo; };
   const l = todos.filter((c) => !!c.arq === verArq && (!area || c.area === area) && (!status || c.status === status) && noPeriodo(c));
-  const partes = <><Segmentos valor={parte} mudar={(v) => pedir(() => setParte(v))} opcoes={[["conc", "Concursos"], ["mest", "Mestrados"], ["prazos", "Prazos"]]} /><FiltroArea valor={area} mudar={setArea} areas={[...todos, ...avisos.mests].map(areaDe)} /></>;
+  const partes = <><Segmentos valor={parte} mudar={(v) => pedir(() => setParte(v))} opcoes={[["conc", "Concursos"], ["mest", "Mestrados"], ["curso", "Cursos"], ["prazos", "Prazos"]]} /><FiltroArea valor={area} mudar={setArea} areas={[...todos, ...avisos.mests, ...avisos.cursos].map(areaDe)} /></>;
   if (parte === "prazos") return <>{partes}<Prazos area={area} /></>;
-  if (parte === "mest") return <>{partes}<Mestrados area={area} /></>;
+  if (parte !== "conc") return <>{partes}<Formacao key={parte} tipo={parte} area={area} /></>;
   return (
     <>
       {partes}
