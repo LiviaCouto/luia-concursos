@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import logo from "../marca/logo.svg";
+import logo from "../marca/logo-branca.svg";
+import simboloBranco from "../marca/simbolo-branco.svg";
 import simbolo from "../marca/simbolo.svg";
 import { dif, ehData, hoje, nomeCurto, normal, progresso, topicosDe } from "../lib.js";
 import { Icone, Janela, useApp } from "../ui.jsx";
@@ -37,7 +38,7 @@ export function Lateral({ grupos }) {
   const recolher = () => { setCurta(!curta); try { localStorage.setItem("luia-menu", curta ? "" : "curto"); } catch { /* vale só agora */ } };
   return (
     <aside className={curta ? "lateral curta" : "lateral"}>
-      <div className="lateral-topo"><img src={curta ? simbolo : logo} alt="Luia Concursos" /><button type="button" aria-label={curta ? "Abrir menu" : "Recolher menu"} aria-expanded={!curta} onClick={recolher}><Icone nome="painel" /></button></div>
+      <div className="lateral-topo"><img src={curta ? simboloBranco : logo} alt="Luia Concursos" /><button type="button" aria-label={curta ? "Abrir menu" : "Recolher menu"} aria-expanded={!curta} onClick={recolher}><Icone nome="painel" /></button></div>
       <Atual />
       <nav aria-label="Menu"><Itens grupos={grupos} /></nav>
       {sair && <button type="button" className="sair" onClick={sair}><Icone nome="sair" /><span>Sair</span></button>}
@@ -87,11 +88,11 @@ export function TrocarConcurso() {
 }
 
 export function Cabecalho({ titulo, texto }) {
-  const { cargo, cf, ir, abrirRegistro } = useApp();
+  const { cargo, cf, ir, abrirRegistro, aba, cron } = useApp();
   return (
     <header className="cabecalho">
       <div><h1>{titulo}</h1><p className="mudo">{texto}</p></div>
-      {cargo?.materias.length > 0 && <button type="button" className="botao so-pc" onClick={() => abrirRegistro()}><Icone nome="mais" />Adicionar estudo</button>}
+      {cargo?.materias.length > 0 && <>{aba !== "hoje" && !cron && <button type="button" className="botao claro so-pc" onClick={() => ir("hoje")}><Icone nome="timer" />Cronômetro</button>}<button type="button" className="botao so-pc" onClick={() => abrirRegistro()}><Icone nome="mais" />Adicionar estudo</button></>}
       <button type="button" className="pessoa" onClick={() => ir("ajustes")}>
         <span><b>{cf.nome || "Adicionar seu nome"}</b><small>Minhas preferências</small></span><i aria-hidden="true">{cf.nome ? iniciais(cf.nome) : <Icone nome="mais" />}</i>
       </button>

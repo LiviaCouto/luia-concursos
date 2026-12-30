@@ -47,7 +47,7 @@ Os concursos que já vêm no app podem ser editados e arquivados. As datas e os 
 | O que | Onde |
 | --- | --- |
 | Cores, fontes, tamanhos e espaços | `src/marca/tokens.css` |
-| Logo do topo | `src/marca/logo.svg` |
+| Logo do menu | `src/marca/logo-branca.svg` e `simbolo-branco.svg` |
 | Ícones, imagem de compartilhamento e nome do app no celular | `public/` |
 | Endereço das fontes, título e descrição da página | `index.html` |
 

@@ -38,7 +38,9 @@ export const AREAS = ["TI", "Educação", "Qualquer formação", "Outra"];
 export const STATUS = { edital: "Edital publicado", aguardando: "Aguardando edital" };
 export function configuracao(items) {
   const c = items.cfg || {};
-  return { dias: c.dias || [90, 90, 90, 90, 90, 90, 150], iph: c.iph || 20, ini: c.ini || INICIO, sel: c.sel || "anpd3", nome: c.nome || "", inicial: c.inicial || "", minimo: c.minimo ?? 60, frase: c.frase !== false };
+  // Até 29/12/2026 o padrão do sábado era 150 minutos. "dv" marca os tempos salvos depois disso.
+  const antigo = !c.dv && String(c.dias) === "90,90,90,90,90,90,150";
+  return { dif: c.dif || {}, bloco: c.bloco || 60, modo: c.modo || "ciclo", maxRev: c.maxRev || 8, dias: (!antigo && c.dias) || [90, 90, 90, 90, 90, 90, 90], iph: c.iph || 20, ini: c.ini || INICIO, sel: c.sel || "anpd3", nome: c.nome || "", inicial: c.inicial || "", minimo: c.minimo ?? 60, frase: c.frase !== false };
 }
 export const lista = (items, prefixo) =>
   Object.entries(items).filter(([k, v]) => k.startsWith(prefixo + "-") && v && typeof v === "object").map(([id, v]) => ({ ...v, id }));
@@ -134,8 +136,20 @@ export function planoDoDia(items, c, bib) {
   const feito = (k, x) => !!items["top-" + k]?.[x], vistos = new Set(), sug = [];
   const add = (e, k) => { if (!vistos.has(k)) { vistos.add(k); sug.push({ e, k, t: bib.topicos.get(k).t, rev: feito(k, "c1") }); } };
   for (const e of mats) e.top.filter((k) => !feito(k, "c1")).slice(0, 2).forEach((k) => add(e, k));
-  if (!sug.length) for (const e of c.materias) { if (sug.length >= 3) break; e.top.filter((k) => !feito(k, "c1")).slice(0, 1).forEach((k) => add(e, k)); }
-  if (!sug.length) {
+  const n = ehData(c.prova) ? dif(h, c.prova) : null;
+  if (cf.modo === "ciclo" && !acabou) {
+    const cic = cicloDe(items, c), feitoHoje = somaLogs(lista(items, "log").filter((l) => l.d === h).filter(pertence(c))).m, notas = notasPorTopico(items, c);
+    vistos.clear(); sug.length = 0;
+    let falta = Math.max(1, min - feitoHoje);
+    for (const b of cic.blocos) {
+      if (falta <= 0 || sug.length >= 4) break;
+      if (b.ok) continue;
+      const livre = b.mat.top.filter((k) => !vistos.has(k)), k = livre.find((x) => !feito(x, "c1")) || livre.find((x) => !feito(x, "c2")) || [...livre].sort((x, y) => (notas.get(x) ?? 101) - (notas.get(y) ?? 101))[0] || "";
+      vistos.add(k); falta -= b.m - b.f;
+      sug.push({ e: b.mat, k, t: k ? bib.topicos.get(k).t : "Matéria em geral", rev: !!k && feito(k, "c1"), m: Math.round(b.m - b.f), tipo: n != null && n <= 30 ? "questoes" : "" });
+    }
+  } else if (!sug.length) for (const e of c.materias) { if (sug.length >= 3) break; e.top.filter((k) => !feito(k, "c1")).slice(0, 1).forEach((k) => add(e, k)); }
+  if (!sug.length && cf.modo !== "ciclo") {
     const notas = notasPorTopico(items, c);
     c.materias.flatMap((e) => e.top.map((k) => [e, k])).filter(([, k]) => !feito(k, "c2")).sort((a, b) => (notas.get(a[1]) ?? 45) - (notas.get(b[1]) ?? 45)).slice(0, 4).forEach(([e, k]) => add(e, k));
   }
@@ -170,4 +184,96 @@ export function semanaAtual(items, logs) {
   const dias = Array.from({ length: 7 }, (_, i) => soma(seg, i)).map((d) => ({ d, m: somaLogs(logs.filter((l) => l.d === d)).m }));
   const meta = dias.reduce((t, x) => t + (x.d >= cf.ini ? cf.dias[diaSemana(x.d)] : 0), 0), feito = somaLogs(logs.filter((l) => l.d >= seg && l.d <= h));
   return { dias, meta, feito, itens: Math.round((meta * cf.iph) / 60) };
+}
+
+/* ---------- revisões ---------- */
+// Cada estudo agenda uma revisão em "rev-<matéria>-<tópico>": { n passos vencidos, next próxima data, u última revisão }.
+export const PASSOS = [1, 7, 30];
+const chaveRev = (a, s) => `rev-${a}-${s === "" || s == null ? "geral" : s}`;
+// Lembrou: vai para o próximo intervalo. Não lembrou: volta ao começo. Serve para tópicos e para erros.
+export function responder(r, lembrou, dia = hoje()) {
+  const n = lembrou ? (r?.n || 0) + 1 : 0;
+  return { ...r, n, u: dia, next: n >= PASSOS.length ? null : soma(dia, PASSOS[n]) };
+}
+export function agendar(items, l) {
+  const k = chaveRev(l.a, l.s), r = items[k], nota = itens(l) >= 5 ? aproveitamento(l, false) : 100;
+  if (l.t === "revisao" || (r?.next && r.next <= l.d)) return { [k]: responder(r, nota >= configuracao(items).minimo, l.d) };
+  return r ? {} : { [k]: { n: 0, next: soma(l.d, 1) } };
+}
+// Sem nenhum estudo do tópico, a revisão dele também sai.
+export function semEstudo(items, id) {
+  const l = items[id], k = chaveRev(l.a, l.s);
+  return items[k] && !lista(items, "log").some((x) => x.id !== id && chaveRev(x.a, x.s) === k) ? { [k]: null } : {};
+}
+// Fila única de tópicos e erros, da mais antiga para a mais nova, com limite por dia.
+export function filaRevisao(items, c) {
+  const h = hoje(), meu = pertence(c), max = configuracao(items).maxRev;
+  const revs = lista(items, "rev").map((r) => { const x = r.id.slice(4), i = x.indexOf("-"), s = x.slice(i + 1); return { ...r, a: x.slice(0, i), s: s === "geral" ? "" : s, topico: true }; });
+  const tudo = [...revs, ...lista(items, "erro")], minhas = tudo.filter(meu), ordem = (a, b) => (a.next < b.next ? -1 : a.next > b.next ? 1 : a.id < b.id ? -1 : 1);
+  const devidas = minhas.filter((r) => r.next && r.next <= h).sort(ordem), feitas = minhas.filter((r) => r.u === h).length, vagas = Math.max(0, max - feitas);
+  return { hoje: devidas.slice(0, vagas), espera: devidas.slice(vagas), feitas, proximas: minhas.filter((r) => r.next && r.next > h).sort(ordem), outros: tudo.filter((r) => r.next && r.next <= h).length - devidas.length };
+}
+
+/* ---------- desempenho por tópico ---------- */
+export function porTopico(items) {
+  const g = new Map();
+  for (const l of lista(items, "log")) if (temTopico(l)) { const k = `${l.a}-${l.s}`; g.set(k, somaLogs([g.get(k) || {}, l])); }
+  return g;
+}
+export const fraco = (o, minimo) => !!o && itens(o) >= 5 && aproveitamento(o, false) < minimo;
+
+/* ---------- ciclo de estudos ---------- */
+// O ciclo é uma fila de blocos sem dia marcado. Ele anda com os minutos estudados em cada matéria, em qualquer concurso.
+// "ciclo-<cargo>" só existe depois de uma mudança: { b: [{ e matéria, m minutos }], base: minutos já contados antes, v volta }.
+export const DIFICULDADE = { 1: "Fácil", 2: "Média", 3: "Difícil" };
+const minutos = (l, iph) => l.m || (itens(somaLogs([l])) * 60) / iph;
+function minutosPorMateria(items, c) {
+  const { iph } = configuracao(items), logs = lista(items, "log");
+  return Object.fromEntries(c.materias.map((e) => [e.id, Math.round(logs.filter(pertenceMateria(e)).reduce((t, l) => t + minutos(l, iph), 0))]));
+}
+// Quanto mais perto da prova, mais curta a volta: todas as matérias passam mais vezes.
+export function montarBlocos(items, c, vivo) {
+  const cf = configuracao(items), n = ehData(c.prova) ? dif(hoje(), c.prova) : null, mats = c.materias;
+  if (!mats.length) return [];
+  const total = Math.max(mats.length * 30, (cf.dias.reduce((a, b) => a + b, 0) || 630) * (n == null || n > 90 ? 1.5 : n > 30 ? 1 : 0.6));
+  const qs = mats.map((e) => +e.q || 0).filter(Boolean), media = qs.reduce((a, b) => a + b, 0) / (qs.length || 1), logs = vivo ? lista(items, "log") : [];
+  const pesos = mats.map((e) => {
+    let p = (qs.length ? +e.q || media : Math.sqrt(e.top.length || 1)) * { 1: 0.7, 2: 1, 3: 1.4 }[cf.dif[e.id] || 2];
+    if (vivo) { p *= 1 - 0.4 * (progresso(items, e.top).p1 / 100); if (fraco(somaLogs(logs.filter(pertenceMateria(e))), cf.minimo)) p *= 1.25; }
+    return p;
+  });
+  const soma_ = pesos.reduce((a, b) => a + b, 0), l = [];
+  mats.forEach((e, i) => {
+    const m = Math.max(30, Math.round((total * pesos[i]) / soma_ / 15) * 15), q = Math.max(1, Math.round(m / cf.bloco));
+    for (let j = 0; j < q; j++) l.push({ e: e.id, m: Math.max(15, Math.round(m / q / 5) * 5), pos: (j + 0.5) / q, p: pesos[i] });
+  });
+  l.sort((a, b) => a.pos - b.pos || b.p - a.p);
+  for (let i = 1; i < l.length; i++) if (l[i].e === l[i - 1].e) { const j = l.findIndex((x, k) => k > i && x.e !== l[i].e); if (j > 0) [l[i], l[j]] = [l[j], l[i]]; }
+  return l.map(({ e, m }) => ({ e, m }));
+}
+// Junta aos dados os estudos novos, com a revisão agendada e a volta do ciclo, se fechou. Devolve { m: o que gravar, volta }.
+export function lancar(items, c, logs, m = {}) {
+  let d = { ...items, ...m };
+  const por = (x) => { Object.assign(m, x); d = { ...d, ...x }; };
+  for (const [k, l] of Object.entries(logs)) { por(agendar(d, l)); por({ [k]: l }); }
+  const volta = cicloDe(d, c).fim && !cicloDe(items, c).fim;
+  if (volta) por(novaVolta(d, c));
+  return { m, volta };
+}
+export function cicloDe(items, c) {
+  const doc = items["ciclo-" + c.id], ids = new Set(c.materias.map((e) => e.id)), b = (doc?.b || montarBlocos(items, c)).filter((x) => ids.has(x.e)), base = doc?.base || {};
+  const tem = minutosPorMateria(items, c);
+  for (const id in tem) tem[id] = Math.max(0, tem[id] - (base[id] || 0));
+  const blocos = b.map((x) => { const f = Math.min(tem[x.e], x.m); tem[x.e] -= f; return { ...x, f, ok: f >= x.m, mat: c.materias.find((e) => e.id === x.e) }; });
+  blocos.sort((x, y) => y.ok - x.ok); // feitos primeiro, sem mudar a ordem do resto
+  const usadas = new Set(b.map((x) => x.e));
+  return { blocos, base, v: doc?.v || 1, atual: blocos.findIndex((x) => !x.ok), feitos: blocos.filter((x) => x.ok).length, m: blocos.reduce((t, x) => t + x.m, 0), f: blocos.reduce((t, x) => t + x.f, 0), fim: blocos.length > 0 && blocos.every((x) => x.ok), faltam: c.materias.filter((e) => !usadas.has(e.id)) };
+}
+const chaveCiclo = (c) => "ciclo-" + c.id;
+export const refazerCiclo = (items, c) => { const x = cicloDe(items, c); return { [chaveCiclo(c)]: { b: montarBlocos(items, c, true), base: x.base, v: x.v } }; };
+export const novaVolta = (items, c) => ({ [chaveCiclo(c)]: { b: montarBlocos(items, c, true), base: minutosPorMateria(items, c), v: cicloDe(items, c).v + 1 } });
+export function pularBloco(items, c, i) {
+  const x = cicloDe(items, c), b = x.blocos.map(({ e, m }) => ({ e, m }));
+  b.push(...b.splice(i, 1));
+  return { [chaveCiclo(c)]: { b, base: x.base, v: x.v } };
 }

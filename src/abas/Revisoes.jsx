@@ -1,58 +1,58 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
-import { bs, hoje, lista, novoId, pertence, pl, soma } from "../lib.js";
+import { bs, filaRevisao, hoje, lista, novoId, pertence, pl, responder, soma } from "../lib.js";
 import { BotaoApagar, Campo, Cartao, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
 
-const PASSOS = [1, 7, 30];
 export default function Revisoes() {
-  const { items, cargo: c, ir } = useApp();
-  const { meus, outros } = errosParaHoje(items, c), total = lista(items, "erro").filter(pertence(c)).length;
-  const [parte, setParte] = useState("hoje");
+  const { items, bib, cargo: c, ir, cf } = useApp();
+  const q = filaRevisao(items, c), total = lista(items, "erro").filter(pertence(c)).length;
+  const [parte, setParte] = useState("hoje"), [tudo, setTudo] = useState(false);
   if (!c.materias.length) return <Cartao><Vazio>Este concurso ainda não tem matérias. <button type="button" className="link" onClick={() => ir("radar")}>Abra o Radar e toque em Editar</button> para incluir.</Vazio></Cartao>;
+  const nome = (r) => (r.topico ? bib.topicos.get(`${r.a}-${r.s}`)?.t || bib.mapa.get(r.a)?.nome : r.c);
   return (
     <>
-      <Segmentos valor={parte} mudar={setParte} opcoes={[["hoje", `Para hoje${meus.length ? ` (${meus.length})` : ""}`], ["erros", `Caderno de erros${total ? ` (${total})` : ""}`]]} />
+      <Segmentos valor={parte} mudar={setParte} opcoes={[["hoje", `Para hoje${q.hoje.length ? ` (${q.hoje.length})` : ""}`], ["erros", `Caderno de erros${total ? ` (${total})` : ""}`]]} />
       {parte === "erros" ? <Caderno /> : <div className="colunas">
-        <Cartao titulo="Erros para revisar" texto="Cada erro volta em 1, 7 e 30 dias.">
-          {meus.map((e) => <CartaoErro key={e.id} erro={e} revisar />)}
-          {!meus.length && <Vazio>Nada para revisar hoje.</Vazio>}
-          {outros > 0 && <p className="mudo peq">{pl(outros, "revisão espera", "revisões esperam")} em matérias de outros concursos.</p>}
+        <Cartao titulo="Fila de hoje" texto={`Tópicos e erros voltam em 1, 7 e 30 dias. No máximo ${cf.maxRev} por dia.`} acao={q.feitas > 0 && <Selo tom="ok">{pl(q.feitas, "feita", "feitas")} hoje</Selo>}>
+          {[...q.hoje, ...(tudo ? q.espera : [])].map((r) => (r.topico ? <CartaoTopico key={r.id} r={r} /> : <CartaoErro key={r.id} erro={r} revisar />))}
+          {!q.hoje.length && !q.espera.length && <Vazio>Nada para revisar hoje. Cada estudo que você registra entra nesta fila no dia seguinte.</Vazio>}
+          {q.espera.length > 0 && !tudo && <p className="mudo peq">{pl(q.espera.length, "revisão passou", "revisões passaram")} do limite de hoje e {q.espera.length === 1 ? "fica" : "ficam"} para os próximos dias. <button type="button" className="link" onClick={() => setTudo(true)}>Mostrar mesmo assim</button></p>}
+          {q.outros > 0 && <p className="mudo peq">{pl(q.outros, "revisão espera", "revisões esperam")} em matérias de outros concursos.</p>}
         </Cartao>
-        <ParaRevisar />
+        <Cartao titulo="Próximas revisões">
+          {q.proximas.slice(0, 10).map((r) => <div className="linha" key={r.id}><span>{nome(r)}<small>{bib.mapa.get(r.a)?.nome}{r.topico ? "" : ", erro"}</small></span><b className="total">{bs(r.next)}</b></div>)}
+          {!q.proximas.length && <Vazio>Nenhuma revisão agendada.</Vazio>}
+          {q.proximas.length > 10 && <p className="mudo peq">E mais {q.proximas.length - 10}.</p>}
+        </Cartao>
       </div>}
     </>
   );
 }
 
-// Tópicos estudados que ainda não foram revisados.
-function ParaRevisar() {
-  const { items, bib, cargo: c, abrirRegistro } = useApp();
-  const l = c.materias.flatMap((e) => e.top.filter((k) => items["top-" + k]?.c1 && !items["top-" + k]?.c2).map((k) => ({ e, k })));
-  const [mais, setMais] = useState(false);
+function CartaoTopico({ r }) {
+  const { items, bib, cargo: c, avisar, abrirRegistro } = useApp();
+  const k = r.s === "" ? "" : `${r.a}-${r.s}`, e = c.materias.find((m) => (k ? m.top.includes(k) : m.id === r.a));
+  const dar = (lembrou) => {
+    const x = responder(items[r.id], lembrou);
+    gravar({ [r.id]: x, ...(k && lembrou ? { ["top-" + k]: { ...items["top-" + k], c1: true, c2: true } } : {}) });
+    avisar(x.next ? `Volta em ${bs(x.next)}` : "Revisões concluídas");
+  };
   return (
-    <Cartao titulo="Tópicos para revisar" texto="Já estudados e ainda sem revisão.">
-      {l.slice(0, mais ? undefined : 8).map(({ e, k }) => <div className="linha" key={k}><span>{bib.topicos.get(k).t}<small>{e.nome}</small></span><button type="button" className="botao claro" onClick={() => abrirRegistro({ e: e.id, k, marca: "c2", t: "revisao" })}>Revisar</button></div>)}
-      {!l.length && <Vazio>Nenhum tópico esperando revisão.</Vazio>}
-      {l.length > 8 && <button type="button" className="botao claro" onClick={() => setMais(!mais)}>{mais ? "Mostrar menos" : `Ver todos (${l.length})`}</button>}
-    </Cartao>
+    <article className="item">
+      <p className="mudo peq">{e?.nome}, {r.n ? `${r.n + 1}ª revisão` : "1ª revisão"}</p>
+      <p><b>{k ? bib.topicos.get(k).t : "Matéria em geral"}</b></p>
+      <div className="acoes">
+        <button type="button" className="botao" onClick={() => dar(true)}>Lembrei</button><button type="button" className="botao claro" onClick={() => dar(false)}>Preciso rever</button>
+        <button type="button" className="botao claro" onClick={() => abrirRegistro({ e: e.id, k, marca: k ? "c2" : "", t: "revisao" })}>Registrar questões</button>
+      </div>
+    </article>
   );
-}
-
-export function errosParaHoje(items, c) {
-  const devidos = lista(items, "erro").filter((e) => e.next && e.next <= hoje()).sort((a, b) => (a.next < b.next ? -1 : 1)), meus = devidos.filter(pertence(c));
-  return { meus, outros: devidos.length - meus.length };
 }
 
 export function CartaoErro({ erro: e, revisar }) {
   const { items, bib, avisar } = useApp();
   const [ver, setVer] = useState(false);
-  const responder = (lembrei) => {
-    const { ...x } = items[e.id];
-    x.n = lembrei ? (x.n || 0) + 1 : 0;
-    x.next = x.n >= PASSOS.length ? null : soma(hoje(), PASSOS[x.n]);
-    gravar({ [e.id]: x });
-    avisar(x.next ? `Volta em ${bs(x.next)}` : "Erro dominado");
-  };
+  const dar = (lembrou) => { const x = responder(items[e.id], lembrou); gravar({ [e.id]: x }); avisar(x.next ? `Volta em ${bs(x.next)}` : "Erro dominado"); };
   const top = e.s !== "" && e.s != null ? bib.topicos.get(`${e.a}-${e.s}`)?.t : "";
   return (
     <article className="item">
@@ -61,7 +61,7 @@ export function CartaoErro({ erro: e, revisar }) {
       {e.m && <p className="peq">Por que errei: {e.m}</p>}
       {(!revisar || ver) && <p className="regra">{e.r}</p>}
       <div className="acoes">
-        {revisar ? (ver ? <><button type="button" className="botao" onClick={() => responder(true)}>Lembrei</button><button type="button" className="botao claro" onClick={() => responder(false)}>Errei de novo</button></> : <button type="button" className="botao claro" onClick={() => setVer(true)}>Ver a regra</button>)
+        {revisar ? (ver ? <><button type="button" className="botao" onClick={() => dar(true)}>Lembrei</button><button type="button" className="botao claro" onClick={() => dar(false)}>Errei de novo</button></> : <button type="button" className="botao claro" onClick={() => setVer(true)}>Ver a regra</button>)
           : <><Selo tom={e.next ? "" : "ok"}>{e.next ? `Volta em ${bs(e.next)}` : "Dominado"}</Selo><BotaoApagar aoApagar={() => { gravar({ [e.id]: null }); avisar("Erro excluído"); }} /></>}
       </div>
     </article>

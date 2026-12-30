@@ -4,13 +4,14 @@
 //   sim-<id>       simulado               crono-<id>              etapa do edital cumprida
 //   conc-<id>      concurso criado/editado mat-<id>               matéria ou tópicos criados
 //   rot-<cargo>    rotina da semana       disc-, radar-           formatos antigos, preservados
+//   rev-<matéria>-<tópico> revisão agendada  ciclo-<cargo>        ciclo de estudos
 //   Nos estudos: d data, a matéria, s tópico, t tipo, c certas, e erradas, b em branco, m minutos.
 // Tudo fica no localStorage. Com login (nuvem.js) ou dentro do Claude, também sincroniza com a conta.
 import { useSyncExternalStore } from "react";
 
 const BASE = "anpd-c3-v1", MIGROU = "luia-migrado";
 let LS = BASE;
-const CHAVE = /^(cfg$|(log|top|erro|sim|disc|crono|radar|conc|mat|rot)-[\w-]+$)/;
+const CHAVE = /^(cfg$|(log|top|erro|sim|disc|crono|radar|conc|mat|rot|rev|ciclo)-[\w-]+$)/;
 let items = {}, sujo = {}, estado = "Salvo neste aparelho", col = null, ocupado = false;
 const ouvintes = new Set();
 let foto = { items, estado };

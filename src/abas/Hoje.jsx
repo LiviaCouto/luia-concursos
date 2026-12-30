@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { DIAS, aproveitamento, bs, br, chaveData, constancia, cronograma, diaSemana, dif, emDias, f1, hoje, itens, lista, pertence, pertenceMateria, pl, planoDoDia, progresso, resumo, semanaAtual, soma, somaLogs } from "../lib.js";
+import { gravar } from "../store.js";
+import { DIAS, aproveitamento, bs, br, chaveData, cicloDe, constancia, cronograma, diaSemana, dif, emDias, f1, hoje, itens, lista, novaVolta, pertence, pertenceMateria, pl, planoDoDia, progresso, resumo, semanaAtual, soma, somaLogs } from "../lib.js";
 import { Barra, Cartao, Ficha, Icone, Vazio, useApp } from "../ui.jsx";
 import { GraficoHoras, GraficoQuestoes, porTempo } from "../graficos.jsx";
+import { CartaoCronometro } from "../casca/Registrar.jsx";
 import { FRASES } from "../data/frases.js";
 
 const parte = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
@@ -12,10 +14,12 @@ export default function Hoje() {
   const feito = somaLogs(lista(items, "log").filter((l) => l.d === h).filter(pertence(c)));
   const datas = cronograma(c).filter((d) => d.ate >= h && !items[chaveData(c, d.id)]?.ok).slice(0, 4), nota = aproveitamento(r.total, false);
   const [ver, setVer] = useState("m"), dias7 = porTempo(r.logs, soma(h, -6)).dados;
-  const comecar = (s) => { setCron({ c: c.id, e: s.e.id, k: s.k, marca: s.rev ? "c2" : "c1", acc: 0, ini: Date.now() }); avisar("Cronômetro iniciado"); };
+  const comecar = (s) => { setCron({ c: c.id, e: s.e.id, k: s.k, marca: !s.k ? "" : s.rev ? "c2" : "c1", t: s.tipo || "", alvo: s.m || 0, acc: 0, ini: Date.now() }); avisar("Cronômetro iniciado"); };
+  const cic = cf.modo === "ciclo" ? cicloDe(items, c) : null;
   if (!c.materias.length) return <Cartao titulo={c.orgao} texto={c.cargo}><Vazio>Este concurso ainda não tem matérias. <button type="button" className="link" onClick={() => ir("radar")}>Abra o Radar e toque em Editar</button> para incluir.</Vazio></Cartao>;
   return (
     <>
+      {!p.acabou && <CartaoCronometro sugestao={p.sug[0]} />}
       <div className="indicadores">
         <section className="indicador prova-ind"><h2>{c.orgao}</h2>
           <p className="valor">{n == null ? (c.status === "aguardando" ? "Aguardando edital" : "Sem data") : n > 1 ? <>{n} <small>dias para a prova</small></> : n === 1 ? "A prova é amanhã" : n === 0 ? "A prova é hoje" : "Prova realizada"}</p>
@@ -36,9 +40,11 @@ export default function Hoje() {
       <div className="painel">
         <div>
           <Cartao titulo="Estudar hoje" texto={p.acabou ? "" : p.antes ? `O plano começa em ${br(p.dia)}. Se quiser, já adiante.` : p.min ? `${feito.m} de ${p.min} minutos e ${itens(feito)} de ${p.itens} questões.` : "Hoje é folga na sua rotina."} acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Ver plano</button>}>
-            {p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : p.sug.map((s) => <div className="linha" key={s.k}><span>{s.t}<small>{s.e.nome}{s.rev ? ", revisão" : ""}</small></span>
-              <div className="acoes">{!cron && <button type="button" className="botao claro quadrado" aria-label={`Iniciar cronômetro: ${s.t}`} onClick={() => comecar(s)}><Icone nome="tocar" /></button>}<button type="button" className="botao claro" onClick={() => abrirRegistro({ e: s.e.id, k: s.k, marca: s.rev ? "c2" : "c1", t: s.rev ? "revisao" : "teoria" })}>Registrar</button></div></div>)}
-            {!p.acabou && !p.sug.length && <Vazio>Você já revisou o edital inteiro.</Vazio>}
+            {p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : p.sug.map((s, i) => <div className="linha" key={s.k || i}><span>{s.t}<small>{[s.e.nome, s.m && `${s.m} min`, s.tipo ? "resolver questões" : s.rev && "revisão"].filter(Boolean).join(", ")}</small></span>
+              <div className="acoes">{!cron && <button type="button" className="botao claro quadrado" aria-label={`Iniciar cronômetro: ${s.t}`} onClick={() => comecar(s)}><Icone nome="tocar" /></button>}<button type="button" className="botao claro" onClick={() => abrirRegistro({ e: s.e.id, k: s.k, marca: !s.k ? "" : s.rev ? "c2" : "c1", t: s.tipo || (s.rev ? "revisao" : "teoria") })}>Registrar</button></div></div>)}
+            {!p.acabou && cic?.fim && <Vazio>Você fechou a volta {cic.v} do ciclo. <button type="button" className="link" onClick={() => gravar(novaVolta(items, c))}>Começar a próxima</button></Vazio>}
+            {!p.acabou && !cic && !p.sug.length && <Vazio>Você já revisou o edital inteiro.</Vazio>}
+            {!p.acabou && cic && !cic.fim && <p className="mudo peq">Bloco {cic.atual + 1} de {cic.blocos.length} na volta {cic.v} do ciclo. Se pular um dia, você continua daqui.</p>}
             {p.ritmo && <p className="mudo peq">Com {pl(p.ritmo.dia, "tópico novo", "tópicos novos")} por dia, você fecha a primeira passada até {bs(p.ritmo.ate)}.</p>}
           </Cartao>
           <Cartao titulo="Matérias" acao={<button type="button" className="botao claro" onClick={() => ir("conteudo")}>Ver tópicos</button>}>
@@ -53,7 +59,7 @@ export default function Hoje() {
           <Cartao titulo="Estudo semanal" acao={<div className="segmentos mini-seg" role="group"><button type="button" aria-pressed={ver === "m"} onClick={() => setVer("m")}>Tempo</button><button type="button" aria-pressed={ver === "q"} onClick={() => setVer("q")}>Questões</button></div>}>
             {ver === "m" ? <GraficoHoras dados={dias7} altura={150} /> : <GraficoQuestoes dados={dias7} altura={150} />}
           </Cartao>
-          <Cartao titulo="Revisões de hoje" icone="revisoes" tom="terra" texto={revisar ? `${pl(revisar, "erro volta", "erros voltam")} hoje para revisão.` : "Nada para revisar hoje."} acao={<button type="button" className="botao claro" onClick={() => ir("revisoes")}>{revisar ? "Revisar" : "Abrir"}</button>} />
+          <Cartao titulo="Revisões de hoje" icone="revisoes" tom="terra" texto={revisar ? `${pl(revisar, "item espera", "itens esperam")} você na fila.` : "Nada para revisar hoje."} acao={<button type="button" className="botao claro" onClick={() => ir("revisoes")}>{revisar ? "Revisar" : "Abrir"}</button>} />
           <Cartao titulo="Próximas datas" acao={<button type="button" className="botao claro" onClick={() => ir("datas")}>Ver todas</button>}>
             {datas.map((d) => { const aberto = d.de <= h && d.ate > h; return <div className="linha" key={d.id}><span>{d.t}<small>{aberto ? `aberta até ${bs(d.ate)}` : emDias(d.de > h ? d.de : d.ate)}</small></span><b className="total">{bs(d.de > h ? d.de : d.ate)}</b></div>; })}
             {!datas.length && <Vazio>{c.status === "aguardando" ? "O edital ainda não saiu." : "Nenhuma data pela frente."}</Vazio>}

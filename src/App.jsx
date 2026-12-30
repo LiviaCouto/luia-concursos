@@ -2,14 +2,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { App as Contexto } from "./ui.jsx";
 import { conectar, gravar, mudarCfg, useDados } from "./store.js";
 import { comLogin, sair as sairDaConta, useSessao } from "./nuvem.js";
-import { biblioteca, concursos, configuracao, hoje } from "./lib.js";
+import { biblioteca, concursos, configuracao, filaRevisao, hoje } from "./lib.js";
 import { Cabecalho, Lateral, MenuCelular, TrocarConcurso } from "./casca/Menu.jsx";
 import { Cronometro, RegistrarEstudo, guardarCronometro, lerCronometro } from "./casca/Registrar.jsx";
-import Login from "./casca/Login.jsx";
+import Login, { NovaSenha } from "./casca/Login.jsx";
 import Hoje from "./abas/Hoje.jsx";
+import Dashboard from "./abas/Dashboard.jsx";
 import Conteudo from "./abas/Conteudo.jsx";
 import Planejamento from "./abas/Planejamento.jsx";
-import Revisoes, { errosParaHoje } from "./abas/Revisoes.jsx";
+import Revisoes from "./abas/Revisoes.jsx";
 import Historico from "./abas/Historico.jsx";
 import Desempenho from "./abas/Desempenho.jsx";
 import Datas from "./abas/Datas.jsx";
@@ -17,19 +18,21 @@ import Radar from "./abas/Radar.jsx";
 import Preferencias from "./abas/Ajustes.jsx";
 
 const GRUPOS = [
-  [["hoje", "Hoje", Hoje], ["conteudo", "Conteúdo", Conteudo], ["planejamento", "Planejamento", Planejamento], ["revisoes", "Revisões", Revisoes], ["historico", "Histórico", Historico], ["desempenho", "Desempenho", Desempenho], ["datas", "Datas", Datas]],
+  [["hoje", "Hoje", Hoje], ["dashboard", "Dashboard", Dashboard]],
+  [["conteudo", "Conteúdo", Conteudo], ["planejamento", "Planejamento", Planejamento], ["revisoes", "Revisões", Revisoes], ["historico", "Histórico", Historico], ["desempenho", "Desempenho", Desempenho], ["datas", "Datas", Datas]],
   [["radar", "Radar", Radar], ["ajustes", "Preferências", Preferencias]],
 ];
-const ABAS = GRUPOS.flat(), GERAIS = ["radar", "ajustes"];
+const ABAS = GRUPOS.flat(), GERAIS = ["dashboard", "radar", "ajustes"];
 const TEXTOS = {
-  hoje: "Seu dia de estudo em um só lugar", conteudo: "Tópicos do edital e o que já foi estudado", planejamento: "Quanto e o que estudar em cada dia", revisoes: "Erros e tópicos que precisam voltar",
-  historico: "Tudo o que você já registrou", desempenho: "Acompanhe sua evolução nos estudos", datas: "Prazos e etapas do concurso", radar: "Todos os seus concursos", ajustes: "Seu nome, suas metas e seus dados",
+  hoje: "Seu dia de estudo em um só lugar", conteudo: "Tópicos do edital e o que já foi estudado", planejamento: "Quanto e o que estudar em cada dia", revisoes: "Cada estudo volta na hora certa",
+  historico: "Tudo o que você já registrou", desempenho: "Acompanhe sua evolução nos estudos", datas: "Prazos e etapas do concurso", dashboard: "Todos os seus concursos lado a lado", radar: "Dados, prazos e editais de cada concurso", ajustes: "Seu nome, suas metas e seus dados",
 };
 const abaDoLink = () => { const h = location.hash.slice(1); return ABAS.some((a) => a[0] === h) ? h : "hoje"; };
 
 export default function Sistema() {
   const sessao = useSessao();
   if (sessao === "abrindo") return <p className="vazio carregando">Abrindo</p>;
+  if (sessao === "nova") return <NovaSenha />;
   return sessao === "fora" ? <Login /> : <Painel />;
 }
 
@@ -47,7 +50,7 @@ function Painel() {
   const todos = useMemo(() => concursos(items, bib), [items, bib, dia]);
   const cf = configuracao(items), ativos = todos.filter((c) => !c.arq);
   const cargo = (!trocou && ativos.find((c) => c.id === cf.inicial)) || ativos.find((c) => c.id === cf.sel) || ativos[0] || null;
-  const revisar = cargo ? errosParaHoje(items, cargo).meus.length : 0;
+  const revisar = cargo ? filaRevisao(items, cargo).hoje.length : 0;
 
   const avisar = (m) => { setAviso(m); clearTimeout(t.current); t.current = setTimeout(() => setAviso(""), 2800); };
   const ir = (v, p = null) => { setAba(v); setPedido(p); try { history.replaceState(null, "", "#" + v); } catch { /* sem histórico */ } scrollTo(0, 0); };

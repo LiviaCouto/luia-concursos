@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
-import { DIAS, br, diaSemana, f1, hoje, itens, lista, pertence, soma, somaLogs } from "../lib.js";
+import { DIAS, br, diaSemana, f1, hoje, itens, lista, pertence, semEstudo, soma, somaLogs } from "../lib.js";
 import { BotaoApagar, Campo, Cartao, Numeros, Segmentos, Vazio, useApp } from "../ui.jsx";
 import { TIPOS } from "../casca/Registrar.jsx";
 
@@ -30,7 +30,7 @@ export default function Historico() {
         {ls.sort((a, b) => (a.id < b.id ? 1 : -1)).map((x) => { const e = onde(x); return (
           <div className="linha estudo" key={x.id}>
             <span>{topico(x) || nomeMat(x)}<small>{[topico(x) && nomeMat(x), TIPOS[x.t], `${x.m || 0} min`, quest(x)].filter(Boolean).join(" · ")}</small></span>
-            <div className="acoes">{e && <button type="button" className="botao claro" onClick={() => abrirRegistro({ id: x.id, e: e.id, k: topico(x) ? `${x.a}-${x.s}` : "" })}>Corrigir</button>}<BotaoApagar aoApagar={() => { gravar({ [x.id]: null }); avisar("Estudo excluído"); }} /></div>
+            <div className="acoes">{e && <button type="button" className="botao claro" onClick={() => abrirRegistro({ id: x.id, e: e.id, k: topico(x) ? `${x.a}-${x.s}` : "" })}>Corrigir</button>}<BotaoApagar aoApagar={() => { gravar({ [x.id]: null, ...semEstudo(items, x.id) }); avisar("Estudo excluído"); }} /></div>
           </div>); })}
       </Cartao>)}
       {!l.length && <Cartao><Vazio>Nenhum estudo registrado neste período.</Vazio></Cartao>}
