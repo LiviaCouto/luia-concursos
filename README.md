@@ -19,4 +19,6 @@ O repositório é público: aqui só entram dados públicos de editais. Nada sob
 
 **Mestrado:** `id`, `tipo`, `titulo`, `instituicao`, `programa`, `area`, `linha_de_pesquisa`, `modalidade`, `cidade`, `formato_das_aulas`, `vagas`, `requisitos`, `etapas_selecao`, `inicio_inscricao`, `prazo_inscricao`, `taxa`, `bolsa`, `situacao`, `resumo`, `data_aviso`, `fonte_oficial`.
 
+**Curso:** `id` (comece com `curso-`), `tipo` (`curso`), `titulo`, `instituicao`, `curso` (nome), `area` (`TI` ou `Educação`), `modalidade` (online, presencial ou híbrido), `cidade`, `carga_horaria`, `certificado`, `inicio_aulas` (texto), `vagas`, `requisitos`, `inicio_inscricao`, `prazo_inscricao`, `taxa` (preço ou "gratuito"), `bolsa`, `situacao` ("inscrições abertas" ou "inscrições contínuas"), `resumo`, `data_aviso`, `fonte_oficial`.
+
 Antes de enviar, rode `node conferir.mjs`.
