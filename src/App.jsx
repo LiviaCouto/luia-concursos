@@ -56,7 +56,7 @@ export default function Sistema() {
 
   return (
     <Contexto.Provider value={{ items, estado, bib, todos, ativos, cargo, cf, avisar, ir, trocar, marcar, lancar, setLancar }}>
-      <div className="marca-topo"><img src={logo} alt="" />Luia Concursos</div>
+      <div className="marca-topo"><img src={logo} alt="Luia Concursos" /></div>
       <div className="topo">
         <Seletor lista={ativos} sel={cargo?.id} trocar={trocar} />
         <nav aria-label="Abas">

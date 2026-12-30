@@ -42,7 +42,7 @@ function Evolucao() {
       </Cartao>
       <div className="colunas">
         <Cartao titulo="Piores tópicos" texto="Com pelo menos 5 questões feitas.">
-          {piores.map(([k, v]) => <div className="linha" key={k}><span>{bib.topicos.get(k).t}<small>{bib.mapa.get(bib.topicos.get(k).mat).nome}</small></span><Selo tom={v >= 60 ? "ok" : "terra"}>{v}%</Selo></div>)}
+          {piores.map(([k, v]) => <div className="linha" key={k}><span>{bib.topicos.get(k).t}<small>{bib.mapa.get(bib.topicos.get(k).mat).nome}</small></span><Selo tom={v >= 60 ? "ok" : "alerta"}>{v}%</Selo></div>)}
           {!piores.length && <Vazio>Lance questões por tópico para ver esta lista.</Vazio>}
         </Cartao>
         <Cartao titulo="Histórico de estudos" texto="De todos os cargos.">

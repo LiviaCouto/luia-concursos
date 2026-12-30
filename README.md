@@ -39,10 +39,12 @@ Os concursos que já vêm no app podem ser editados e arquivados. As datas e os 
 
 | O que | Onde |
 | --- | --- |
-| Cores e fontes | `src/marca/cores.css` |
+| Cores, fontes, tamanhos e espaços | `src/marca/tokens.css` |
 | Logo do topo | `src/marca/logo.svg` |
-| Ícone da aba | `public/favicon.svg` |
-| Endereço das fontes e título da página | `index.html` |
+| Ícones, imagem de compartilhamento e nome do app no celular | `public/` |
+| Endereço das fontes, título e descrição da página | `index.html` |
+
+A pasta `marca/` guarda o manual em PDF, todas as versões do logo, os ícones e os tokens em JSON. O desenho é gerado por `marca/gerador/logo.py`.
 
 ## Organização do código
 

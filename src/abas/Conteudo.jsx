@@ -31,7 +31,7 @@ function Topicos() {
           <section className="cartao materia" key={e.id}>
             <button type="button" className="cabeca" aria-expanded={on} onClick={() => setAberto(on ? null : e.id)}>
               <span><b>{e.nome}</b><small>{[e.q ? `${e.q} questões` : "", comuns.length ? `também em ${comuns.length} ${comuns.length === 1 ? "cargo" : "cargos"}` : ""].filter(Boolean).join(", ")}</small></span>
-              {CONF[e.conf] && <Selo tom="terra">{CONF[e.conf]}</Selo>}
+              {CONF[e.conf] && <Selo tom={e.conf === "conferir" ? "alerta" : "info"}>{CONF[e.conf]}</Selo>}
               <i aria-hidden="true">{on ? "−" : "+"}</i>
             </button>
             <Barras p={progresso(items, e.top)} />

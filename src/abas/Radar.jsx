@@ -45,7 +45,7 @@ function Cargo({ c, editar }) {
   const apagar = () => { gravar({ ["conc-" + id]: null, ...(id.startsWith("radar_") ? { ["radar-" + id.slice(6)]: null } : {}) }); avisar("Concurso excluído. O progresso nas matérias continua salvo"); };
   return (
     <article className="cartao cargo">
-      <header><div><h2>{c.orgao}</h2><p>{c.cargo}</p></div><Selo tom={c.status === "edital" ? "ok" : "terra"}>{STATUS[c.status]}</Selo></header>
+      <header><div><h2>{c.orgao}</h2><p>{c.cargo}</p></div><Selo tom={c.status === "edital" ? "ok" : "info"}>{STATUS[c.status]}</Selo></header>
       <dl>
         {c.vagas && <div><dt>Vagas</dt><dd>{c.vagas}</dd></div>}
         {c.salario && <div><dt>Salário</dt><dd>{c.salario}</dd></div>}

@@ -6,6 +6,6 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 // "npm run build:unico" gera um arquivo HTML só, em dist-unico/, usado na versão do Claude.
 export default defineConfig(({ mode }) =>
   mode === "unico"
-    ? { plugins: [react(), viteSingleFile(), { name: "sem-icone", transformIndexHtml: (h) => h.replace(/\s*<link rel="icon"[^>]*>/, "") }], publicDir: false, build: { outDir: "dist-unico" } }
+    ? { plugins: [react(), viteSingleFile(), { name: "sem-icone", transformIndexHtml: (h) => h.replace(/\s*<!-- so-site -->[\s\S]*<!-- \/so-site -->/, "") }], publicDir: false, build: { outDir: "dist-unico" } }
     : { plugins: [react()] },
 );

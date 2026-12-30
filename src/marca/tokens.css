@@ -1,0 +1,60 @@
+/* Tokens da marca Luia Concursos. Fonte única das cores, fontes, tamanhos e espaços.
+   Contraste mínimo dos textos: 4,5:1 (WCAG AA). Detalhes em marca/manual-de-marca.pdf. */
+:root {
+  /* marca */
+  --brand-primary: #5f7a61;        /* botões e barras; texto branco em cima: 4,7:1 */
+  --brand-primary-strong: #46604a; /* links, textos verdes e botão com mouse em cima */
+  --brand-primary-soft: #e8eee5;   /* fundo de destaque calmo */
+  --brand-accent: #a4492b;         /* check, revisão, prova próxima */
+  --brand-accent-strong: #8a3b21;  /* texto sobre brand-accent-soft */
+  --brand-accent-soft: #f7e8e0;
+
+  /* superfícies e texto */
+  --surface-main: #faf8f4;
+  --surface-card: #ffffff;
+  --surface-soft: #eef0e9;
+  --border-soft: #d8ded5;          /* divisórias e cartões */
+  --border-field: #858b80;         /* borda de campo: 3:1 */
+  --text-primary: #2b2f2a;
+  --text-secondary: #5d655b;
+  --text-on-brand: #ffffff;
+
+  /* estados: sempre texto + fundo do mesmo par, e nunca só a cor */
+  --state-success: #2f6b45;
+  --state-success-soft: #e3f0e5;
+  --state-warning: #7a5a12;
+  --state-warning-soft: #f8efd8;
+  --state-error: #9b2c3f;
+  --state-error-soft: #f9e7ea;
+  --state-info: #33617a;
+  --state-info-soft: #e4eef3;
+
+  /* tipografia */
+  --font-heading: "Montserrat", system-ui, sans-serif;                    /* 600 e 700 */
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; /* 400 e 600 */
+  --font-ui: "Poppins", system-ui, sans-serif;                            /* 500 e 600 */
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 48px;
+
+  /* espaços (base 4) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* cantos e toque */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+  --touch-min: 44px;
+}

@@ -12,7 +12,7 @@ export default function Datas() {
           <div className={ok || passou ? "data passou" : "data"} key={d.id}>
             <b>{bs(d.de)}{d.ate !== d.de && <small>a {bs(d.ate)}</small>}</b>
             <span>{d.t}{d.d && <small>{d.d}</small>}</span>
-            <Selo tom={ok ? "ok" : aberto ? "terra" : ""}>{ok ? "Feito" : aberto ? (d.ate === h ? "termina hoje" : "aberto") : emDias(d.de)}</Selo>
+            <Selo tom={ok ? "ok" : aberto ? "alerta" : ""}>{ok ? "Feito" : aberto ? (d.ate === h ? "termina hoje" : "aberto") : emDias(d.de)}</Selo>
             {d.acao && <button type="button" className="botao claro" onClick={() => gravar({ [k]: ok ? null : { ok: true } })}>{ok ? "Desfazer" : "Já fiz"}</button>}
           </div>
         );
