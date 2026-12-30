@@ -4,14 +4,16 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 export const App = createContext(null);
 export const useApp = () => useContext(App);
 
-export function Cartao({ titulo, texto, acao, children, id }) {
+export function Cartao({ titulo, texto, acao, icone, tom = "", children, id }) {
   return (
     <section className="cartao" id={id}>
-      {titulo && <header><div><h2>{titulo}</h2>{texto && <p className="mudo">{texto}</p>}</div>{acao}</header>}
+      {titulo && <header>{icone && <Ficha nome={icone} tom={tom} />}<div><h2>{titulo}</h2>{texto && <p className="mudo">{texto}</p>}</div>{acao}</header>}
       {children}
     </section>
   );
 }
+// Ícone dentro de um quadrado colorido.
+export const Ficha = ({ nome, tom = "" }) => <span className={`ficha ${tom}`}><Icone nome={nome} /></span>;
 export const Selo = ({ tom = "", children }) => <span className={`selo ${tom}`}>{children}</span>;
 export const Vazio = ({ children }) => <p className="vazio">{children}</p>;
 export const Campo = ({ nome, largo, children }) => <label className={largo ? "campo largo" : "campo"}><span>{nome}</span>{children}</label>;
@@ -41,8 +43,27 @@ export function BotaoApagar({ aoApagar, texto = "Excluir" }) {
   useEffect(() => () => clearTimeout(t.current), []);
   return <button type="button" className="botao claro perigo" onClick={() => { if (certo) return aoApagar(); setCerto(true); t.current = setTimeout(() => setCerto(false), 4000); }}>{certo ? "Excluir mesmo?" : texto}</button>;
 }
+// Janela sobre a página, com foco preso e fechamento pelo Esc (elemento dialog do navegador).
+export function Janela({ titulo, texto, fechar, rodape, children }) {
+  const ref = useRef();
+  useEffect(() => { const d = ref.current; if (!d.open) d.showModal(); document.body.classList.add("travado"); return () => { document.body.classList.remove("travado"); }; }, []);
+  return (
+    <dialog ref={ref} className="janela" aria-label={titulo} onClose={fechar} onClick={(e) => e.target === ref.current && fechar()}>
+      <div className="janela-corpo">
+        <header><div><h2>{titulo}</h2>{texto && <p className="mudo">{texto}</p>}</div><button type="button" className="fechar" aria-label="Fechar" onClick={fechar}><Icone nome="fechar" /></button></header>
+        {children}
+        {rodape && <footer>{rodape}</footer>}
+      </div>
+    </dialog>
+  );
+}
 const TRACOS = {
-  hoje: "M4 5h16v15H4zM8 3v4M16 3v4M4 10h16", conteudo: "M9 11l3 3 8-8M20 12v7H4V5h10", desempenho: "M4 20V10M10 20V4M16 20v-7M21 20H3",
-  datas: "M5 21V4h13l-3 4 3 4H5", radar: "M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l7-7", ajustes: "M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6",
+  hoje: "M4 11.5L12 4l8 7.500V20h-5.500v-5.500h-5V20H4z", conteudo: "M9 6h11M9 12h11M9 18h11M4 6l1 1 1.500-2M4 12l1 1 1.500-2M4 18l1 1 1.500-2",
+  planejamento: "M4 6h16v14H4zM8 3.500V8M16 3.500V8M4 11h16M8.500 15.500h3", revisoes: "M4.500 12a7.500 7.500 0 1 1 2.200 5.300M4.500 19v-4.500H9M12 8v4.500l3 1.500",
+  historico: "M5 4h14v16H5zM8.500 9h7M8.500 13h7M8.500 17h4", desempenho: "M4 20h16M7 16.500v-5M12 16.500V6M17 16.500V9", datas: "M6 21V4h12l-2.500 4L18 12H6",
+  radar: "M4 8h16v12H4zM9 8V5h6v3M4 13h16", ajustes: "M4 7h8M18 7h2M4 17h2M12 17h8M15 4.500v5M9 14.500v5", troca: "M8 10l4-4 4 4M8 14l4 4 4-4",
+  relogio: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.500l3 1.500", alvo: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z", livro: "M12 7v13M12 7c-2-1.700-4.500-2-8-2v13c3.500 0 6 .3 8 2 2-1.700 4.500-2 8-2V5c-3.500 0-6 .3-8 2z",
+  chama: "M12 3.500c.5 3.500 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.200 2-4.200.3 1.500 1 2.200 1.700 2.400C10.500 8.500 10.500 6 12 3.500z", timer: "M12 7a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM12 10.500v3.200M10 3.500h4M12 3.500V7M17.500 7.500l1.200-1.200", painel: "M4 5h16v14H4zM9.500 5v14", aviso: "M12 4.500l8.500 15h-17zM12 10v4M12 16.800v.01",
+  mais: "M12 5v14M5 12h14", menu: "M4 7h16M4 12h16M4 17h16", fechar: "M6 6l12 12M18 6L6 18", tocar: "M8 5.500v13l10.500-6.500z", pausa: "M9 6v12M15 6v12", sair: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
 };
-export const Icone = ({ nome }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={TRACOS[nome]} /></svg>;
+export const Icone = ({ nome }) => <svg className="icone" viewBox="0 0 24 24" aria-hidden="true"><path d={TRACOS[nome]} /></svg>;

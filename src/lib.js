@@ -38,7 +38,7 @@ export const AREAS = ["TI", "Educação", "Qualquer formação", "Outra"];
 export const STATUS = { edital: "Edital publicado", aguardando: "Aguardando edital" };
 export function configuracao(items) {
   const c = items.cfg || {};
-  return { dias: c.dias || [90, 90, 90, 90, 90, 90, 150], iph: c.iph || 20, ini: c.ini || INICIO, sel: c.sel || "anpd3" };
+  return { dias: c.dias || [90, 90, 90, 90, 90, 90, 150], iph: c.iph || 20, ini: c.ini || INICIO, sel: c.sel || "anpd3", nome: c.nome || "", inicial: c.inicial || "", minimo: c.minimo ?? 60, frase: c.frase !== false };
 }
 export const lista = (items, prefixo) =>
   Object.entries(items).filter(([k, v]) => k.startsWith(prefixo + "-") && v && typeof v === "object").map(([id, v]) => ({ ...v, id }));
@@ -152,4 +152,22 @@ export function notasPorTopico(items, c) {
   const g = new Map();
   for (const l of lista(items, "log").filter(pertence(c))) if (temTopico(l)) { const k = `${l.a}-${l.s}`; g.set(k, [...(g.get(k) || []), l]); }
   return new Map([...g].map(([k, l]) => [k, aproveitamento(somaLogs(l), c.saldo)]).filter(([, v]) => v != null));
+}
+
+/* ---------- constância ---------- */
+// Dias com estudo em qualquer cargo. A sequência aceita as folgas da rotina e o dia de hoje ainda em aberto.
+export function constancia(items, n = 30) {
+  const cf = configuracao(items), h = hoje(), estudou = new Set(lista(items, "log").map((l) => l.d));
+  const folga = (d) => !cf.dias[diaSemana(d)];
+  const dias = Array.from({ length: n }, (_, i) => soma(h, i - n + 1)).map((d) => ({ d, s: estudou.has(d) ? "sim" : d === h ? "hoje" : d < cf.ini ? "antes" : folga(d) ? "folga" : "nao" }));
+  let seq = 0;
+  for (let d = estudou.has(h) ? h : soma(h, -1), i = 0; i < 3650; d = soma(d, -1), i++) { if (estudou.has(d)) seq++; else if (!folga(d) || d < cf.ini) break; }
+  return { dias, seq, total: dias.filter((x) => x.s === "sim").length };
+}
+// Semana de segunda a domingo: o que a rotina previa e o que foi feito.
+export function semanaAtual(items, logs) {
+  const cf = configuracao(items), h = hoje(), seg = soma(h, -((diaSemana(h) + 6) % 7));
+  const dias = Array.from({ length: 7 }, (_, i) => soma(seg, i)).map((d) => ({ d, m: somaLogs(logs.filter((l) => l.d === d)).m }));
+  const meta = dias.reduce((t, x) => t + (x.d >= cf.ini ? cf.dias[diaSemana(x.d)] : 0), 0), feito = somaLogs(logs.filter((l) => l.d >= seg && l.d <= h));
+  return { dias, meta, feito, itens: Math.round((meta * cf.iph) / 60) };
 }

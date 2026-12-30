@@ -7,9 +7,9 @@ import FormConcurso from "./FormConcurso.jsx";
 const PERIODOS = [["", "Qualquer data"], ["30", "Próximos 30 dias"], ["60", "Próximos 60 dias"], ["90", "Próximos 90 dias"], ["semdata", "Sem data de prova"], ["passou", "Já realizadas"]];
 
 export default function Radar() {
-  const { todos, ativos } = useApp();
-  const [form, setForm] = useState(null), [area, setArea] = useState(""), [status, setStatus] = useState(""), [periodo, setPeriodo] = useState(""), [arq, setArq] = useState(false);
-  if (form) return <FormConcurso inicial={form === "novo" ? null : form} fechar={() => { setForm(null); scrollTo(0, 0); }} />;
+  const { todos, ativos, pedido, ir } = useApp();
+  const [form, setForm] = useState(pedido), [area, setArea] = useState(""), [status, setStatus] = useState(""), [periodo, setPeriodo] = useState(""), [arq, setArq] = useState(false);
+  if (form) return <FormConcurso inicial={form === "novo" ? null : form} fechar={() => { setForm(null); ir("radar"); }} />;
   const h = hoje(), dias = (c) => (ehData(c.prova) ? dif(h, c.prova) : null);
   const futuras = [...ativos.filter((c) => (dias(c) ?? -1) >= 0).reduce((m, c) => { const k = c.prova + c.grupo; (m.get(k) || m.set(k, []).get(k)).push(c); return m; }, new Map()).values()];
   const noPeriodo = (c) => { const n = dias(c); return !periodo ? true : periodo === "semdata" ? n == null : periodo === "passou" ? n != null && n < 0 : n != null && n >= 0 && n <= +periodo; };

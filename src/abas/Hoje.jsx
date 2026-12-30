@@ -1,91 +1,65 @@
-import { useEffect, useRef, useState } from "react";
-import { gravar } from "../store.js";
-import { DIAS, bs, br, cronograma, chaveData, dif, ehData, emDias, hoje, itens, lista, nomeCurto, novoId, num, pertence, pl, planoDoDia, progresso, somaLogs, topicosDe } from "../lib.js";
-import { Barras, Campo, Cartao, Vazio, useApp } from "../ui.jsx";
-import { CartaoErro, FormErro, errosParaHoje } from "./Erros.jsx";
+import { useState } from "react";
+import { DIAS, aproveitamento, bs, br, chaveData, constancia, cronograma, diaSemana, dif, emDias, f1, hoje, itens, lista, pertence, pertenceMateria, pl, planoDoDia, progresso, resumo, semanaAtual, soma, somaLogs } from "../lib.js";
+import { Barra, Cartao, Ficha, Icone, Vazio, useApp } from "../ui.jsx";
+import { GraficoHoras, GraficoQuestoes, porTempo } from "../graficos.jsx";
+import { FRASES } from "../data/frases.js";
+
+const parte = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
 
 export default function Hoje() {
-  const { items, bib, cargo: c, ir, setLancar } = useApp();
-  const h = hoje(), n = ehData(c.prova) ? dif(h, c.prova) : null, p = planoDoDia(items, c, bib);
+  const { items, bib, cf, cargo: c, ir, abrirRegistro, revisar, cron, setCron, avisar } = useApp();
+  const h = hoje(), r = resumo(items, c), n = r.dias, p = planoDoDia(items, c, bib), sem = semanaAtual(items, r.logs), cons = constancia(items);
   const feito = somaLogs(lista(items, "log").filter((l) => l.d === h).filter(pertence(c)));
-  const proxima = cronograma(c).find((d) => d.ate >= h && !items[chaveData(c, d.id)]?.ok);
-  const { meus, outros } = errosParaHoje(items, c);
-  const [novoErro, setNovoErro] = useState(false);
-  const usar = (s) => { setLancar({ e: s.e.id, k: s.k, m: s.rev ? "c2" : "c1", n: Date.now() }); document.getElementById("lancar")?.scrollIntoView({ block: "start", behavior: "smooth" }); };
-
+  const datas = cronograma(c).filter((d) => d.ate >= h && !items[chaveData(c, d.id)]?.ok).slice(0, 4), nota = aproveitamento(r.total, false);
+  const [ver, setVer] = useState("m"), dias7 = porTempo(r.logs, soma(h, -6)).dados;
+  const comecar = (s) => { setCron({ c: c.id, e: s.e.id, k: s.k, marca: s.rev ? "c2" : "c1", acc: 0, ini: Date.now() }); avisar("Cronômetro iniciado"); };
+  if (!c.materias.length) return <Cartao titulo={c.orgao} texto={c.cargo}><Vazio>Este concurso ainda não tem matérias. <button type="button" className="link" onClick={() => ir("radar")}>Abra o Radar e toque em Editar</button> para incluir.</Vazio></Cartao>;
   return (
     <>
-      <section className="contagem">
-        <div>
-          <p>{c.orgao}, {c.cargo || nomeCurto(c)}</p>
-          <h1>{n == null ? (c.status === "aguardando" ? "Aguardando edital" : "Prova sem data") : n > 1 ? `Faltam ${n} dias` : n === 1 ? "É amanhã" : n === 0 ? "É hoje" : "Prova realizada"}</h1>
-          <p>{n == null ? "A contagem começa quando você cadastrar a data da prova." : `Prova em ${br(c.prova)}, ${DIAS[new Date(c.prova + "T12:00").getDay()].toLowerCase()}. ${c.provaTxt || ""}`}</p>
-          {proxima && proxima.id !== "prova" && <p className="proxima"><b>{proxima.t}:</b> {proxima.de <= h && proxima.ate > h ? `aberta até ${bs(proxima.ate)}` : `${bs(proxima.de > h ? proxima.de : proxima.ate)}, ${emDias(proxima.de > h ? proxima.de : proxima.ate)}`} <button type="button" className="link" onClick={() => ir("datas")}>Ver datas</button></p>}
-        </div>
-        <Barras p={progresso(items, topicosDe(c))} />
-      </section>
+      <div className="indicadores">
+        <section className="indicador prova-ind"><h2>{c.orgao}</h2>
+          <p className="valor">{n == null ? (c.status === "aguardando" ? "Aguardando edital" : "Sem data") : n > 1 ? <>{n} <small>dias para a prova</small></> : n === 1 ? "A prova é amanhã" : n === 0 ? "A prova é hoje" : "Prova realizada"}</p>
+          <p>{n == null ? "A contagem começa quando houver data." : `${br(c.prova)}, ${DIAS[diaSemana(c.prova)].toLowerCase()}`}</p></section>
+        <section className="indicador"><h2>Progresso no edital</h2><Ficha nome="livro" /><p className="valor">{r.prog.p1}%</p><p className="mudo">{r.prog.c1} de {r.prog.n} tópicos, {r.prog.p2}% revisado</p></section>
+        <section className="indicador"><h2>Tempo de estudo</h2><Ficha nome="relogio" tom="terra" /><p className="valor">{f1(r.total.m / 60)}h</p><p className="mudo">{feito.m ? `${feito.m} min hoje` : "Nada registrado hoje"}</p></section>
+        <section className="indicador"><h2>Desempenho</h2><Ficha nome="alvo" /><p className="valor">{nota == null ? "—" : `${nota}%`}</p><p className="mudo">{nota == null ? "Sem questões ainda" : `de acerto em ${pl(itens(r.total), "questão", "questões")}`}</p></section>
+      </div>
 
-      <div className="colunas">
+      <div className={cf.frase ? "faixa com-frase" : "faixa"}>
+        <Cartao titulo="Constância" icone="chama" tom="terra" texto={cons.seq ? `${pl(cons.seq, "dia seguido", "dias seguidos")} de estudo, sem contar as folgas.` : "Registre um estudo hoje para começar uma sequência."} acao={<b className="total">{cons.total} em 30 dias</b>}>
+          <div className="constancia" role="img" aria-label={`Estudo em ${cons.total} dos últimos 30 dias`}>{cons.dias.map((d) => <i key={d.d} className={d.s} title={`${bs(d.d)}: ${{ sim: "estudou", nao: "sem estudo", folga: "folga", hoje: "hoje", antes: "antes do plano" }[d.s]}`} />)}</div>
+          <p className="legenda"><i className="sim" />Estudou<i className="nao" />Sem estudo<i className="folga" />Folga ou antes do plano</p>
+        </Cartao>
+        {cf.frase && <blockquote className="frase">{FRASES[Math.abs(dif("2026-12-28", h)) % FRASES.length]}</blockquote>}
+      </div>
+
+      <div className="painel">
         <div>
-          <Cartao titulo="Meta de hoje">
-            {!c.materias.length ? <Vazio>Este concurso ainda não tem matérias. <button type="button" className="link" onClick={() => ir("radar")}>Abra o Radar e toque em Editar</button> para incluir.</Vazio> : p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : <>
-              {p.antes ? <p className="nota">O plano começa em {br(p.dia)}. Se quiser, já adiante.</p> : null}
-              {p.min ? <div className="numeros">
-                <div><b>{feito.m} <small>de {p.min}</small></b><span>minutos</span></div>
-                <div><b>{itens(feito)} <small>de {p.itens}</small></b><span>questões</span></div>
-                {p.ritmo && <div><b>{p.ritmo.dia}</b><span>{p.ritmo.dia === 1 ? "tópico novo" : "tópicos novos"} por dia</span></div>}
-              </div> : <p className="nota">Hoje é folga na sua rotina. Se quiser, faça só as revisões.</p>}
-              {p.ritmo && p.min > 0 && <p className="mudo peq">Nesse passo, você fecha a 1ª passada até {bs(p.ritmo.ate)}.</p>}
-              {p.sug.length > 0 && <h3>{p.sug[0].rev ? "Tópicos para revisar" : `Estudar ${p.mats.length ? "hoje: " + p.mats.map((m) => m.nome).join(" e ") : "agora"}`}</h3>}
-              {p.sug.map((s) => <div className="linha" key={s.k}><span>{s.t}<small>{s.e.nome}</small></span><button type="button" className="botao claro" onClick={() => usar(s)}>Lançar</button></div>)}
-              {!p.sug.length && c.materias.length > 0 && <Vazio>Você já revisou o edital inteiro.</Vazio>}
-            </>}
+          <Cartao titulo="Estudar hoje" texto={p.acabou ? "" : p.antes ? `O plano começa em ${br(p.dia)}. Se quiser, já adiante.` : p.min ? `${feito.m} de ${p.min} minutos e ${itens(feito)} de ${p.itens} questões.` : "Hoje é folga na sua rotina."} acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Ver plano</button>}>
+            {p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : p.sug.map((s) => <div className="linha" key={s.k}><span>{s.t}<small>{s.e.nome}{s.rev ? ", revisão" : ""}</small></span>
+              <div className="acoes">{!cron && <button type="button" className="botao claro quadrado" aria-label={`Iniciar cronômetro: ${s.t}`} onClick={() => comecar(s)}><Icone nome="tocar" /></button>}<button type="button" className="botao claro" onClick={() => abrirRegistro({ e: s.e.id, k: s.k, marca: s.rev ? "c2" : "c1", t: s.rev ? "revisao" : "teoria" })}>Registrar</button></div></div>)}
+            {!p.acabou && !p.sug.length && <Vazio>Você já revisou o edital inteiro.</Vazio>}
+            {p.ritmo && <p className="mudo peq">Com {pl(p.ritmo.dia, "tópico novo", "tópicos novos")} por dia, você fecha a primeira passada até {bs(p.ritmo.ate)}.</p>}
           </Cartao>
-          {c.materias.length > 0 && <Lancar />}
+          <Cartao titulo="Matérias" acao={<button type="button" className="botao claro" onClick={() => ir("conteudo")}>Ver tópicos</button>}>
+            <table className="materias"><thead><tr><th>Matéria</th><th>Horas</th><th>Questões</th><th>{c.saldo ? "Saldo" : "Acerto"}</th><th>Estudado</th></tr></thead>
+              <tbody>{c.materias.map((e) => { const o = somaLogs(r.logs.filter(pertenceMateria(e))), g = progresso(items, e.top), a = aproveitamento(o, c.saldo); return <tr key={e.id}><td>{e.nome}</td><td>{f1(o.m / 60)}h</td><td>{itens(o)}</td><td>{a == null ? "—" : `${a}%`}</td><td><span className="mini"><span className="trilho"><i style={{ width: `${g.p1}%` }} /></span>{g.p1}%</span></td></tr>; })}</tbody></table>
+          </Cartao>
         </div>
         <div>
-          <Cartao titulo="Revisar erros" texto="Cada erro volta em 1, 7 e 30 dias." acao={c.materias.length > 0 && <button type="button" className="botao claro" onClick={() => setNovoErro(!novoErro)}>{novoErro ? "Fechar" : "Registrar erro"}</button>}>
-            {novoErro && <FormErro aoSalvar={() => setNovoErro(false)} />}
-            {meus.map((e) => <CartaoErro key={e.id} erro={e} revisar />)}
-            {!meus.length && !novoErro && <Vazio>Nada para revisar hoje.</Vazio>}
-            {outros > 0 && <p className="mudo peq">{pl(outros, "revisão espera", "revisões esperam")} em matérias de outros cargos.</p>}
+          <Cartao titulo="Metas da semana" acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Mudar</button>}>
+            <div className="barras"><Barra nome="Horas de estudo" detalhe={`${f1(sem.feito.m / 60)}h de ${f1(sem.meta / 60)}h`} pct={parte(sem.feito.m, sem.meta)} /><Barra nome="Questões" tom="terra" detalhe={`${itens(sem.feito)} de ${sem.itens}`} pct={parte(itens(sem.feito), sem.itens)} /></div>
+          </Cartao>
+          <Cartao titulo="Estudo semanal" acao={<div className="segmentos mini-seg" role="group"><button type="button" aria-pressed={ver === "m"} onClick={() => setVer("m")}>Tempo</button><button type="button" aria-pressed={ver === "q"} onClick={() => setVer("q")}>Questões</button></div>}>
+            {ver === "m" ? <GraficoHoras dados={dias7} altura={150} /> : <GraficoQuestoes dados={dias7} altura={150} />}
+          </Cartao>
+          <Cartao titulo="Revisões de hoje" icone="revisoes" tom="terra" texto={revisar ? `${pl(revisar, "erro volta", "erros voltam")} hoje para revisão.` : "Nada para revisar hoje."} acao={<button type="button" className="botao claro" onClick={() => ir("revisoes")}>{revisar ? "Revisar" : "Abrir"}</button>} />
+          <Cartao titulo="Próximas datas" acao={<button type="button" className="botao claro" onClick={() => ir("datas")}>Ver todas</button>}>
+            {datas.map((d) => { const aberto = d.de <= h && d.ate > h; return <div className="linha" key={d.id}><span>{d.t}<small>{aberto ? `aberta até ${bs(d.ate)}` : emDias(d.de > h ? d.de : d.ate)}</small></span><b className="total">{bs(d.de > h ? d.de : d.ate)}</b></div>; })}
+            {!datas.length && <Vazio>{c.status === "aguardando" ? "O edital ainda não saiu." : "Nenhuma data pela frente."}</Vazio>}
           </Cartao>
         </div>
       </div>
     </>
-  );
-}
-
-function Lancar() {
-  const { items, bib, cargo: c, lancar, avisar } = useApp();
-  const zero = { d: hoje(), e: c.materias[0].id, k: "", c: "", er: "", b: "", m: "", marca: "" };
-  const [f, setF] = useState(zero), certos = useRef();
-  const set = (o) => setF((x) => ({ ...x, ...o }));
-  useEffect(() => { if (lancar) { set({ e: lancar.e, k: lancar.k, marca: lancar.m }); certos.current?.focus({ preventScroll: true }); } }, [lancar]);
-  const e = c.materias.find((x) => x.id === f.e) || c.materias[0];
-  const salvar = (ev) => {
-    ev.preventDefault();
-    const v = (x) => Math.round(num(x)), i = f.k.indexOf("-");
-    const l = { d: f.d || hoje(), a: f.k ? f.k.slice(0, i) : e.id, s: f.k ? f.k.slice(i + 1) : "", c: v(f.c), e: v(f.er), b: v(f.b), m: v(f.m) };
-    if (!itens(l) && !l.m && !f.marca) return avisar("Preencha os minutos ou as questões");
-    if (l.d > hoje()) return avisar("A data está no futuro");
-    if (f.marca && !f.k) return avisar("Escolha o tópico que quer marcar");
-    const m = {};
-    if (itens(l) || l.m) m["log-" + novoId()] = l;
-    if (f.marca) m["top-" + f.k] = { ...items["top-" + f.k], [f.marca]: true };
-    gravar(m); setF({ ...zero, e: f.e }); avisar("Estudo salvo");
-  };
-  const n = (nome, k, ref) => <Campo nome={nome}><input ref={ref} type="number" min="0" inputMode="numeric" value={f[k]} onChange={(x) => set({ [k]: x.target.value })} /></Campo>;
-  return (
-    <Cartao titulo="Lançar estudo" id="lancar">
-      <form className="grade" onSubmit={salvar}>
-        <Campo nome="Matéria" largo><select value={e.id} onChange={(x) => set({ e: x.target.value, k: "", marca: "" })}>{c.materias.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></Campo>
-        <Campo nome="Tópico" largo><select value={f.k} onChange={(x) => set({ k: x.target.value, marca: x.target.value ? f.marca : "" })}><option value="">Matéria em geral</option>{e.top.map((k) => <option key={k} value={k}>{bib.topicos.get(k).t}</option>)}</select></Campo>
-        {n("Minutos", "m")}{n("Certas", "c", certos)}{n("Erradas", "er")}{n("Em branco", "b")}
-        <Campo nome="Data"><input type="date" value={f.d} max={hoje()} onChange={(x) => set({ d: x.target.value })} /></Campo>
-        <Campo nome="Marcar o tópico como"><select value={f.marca} onChange={(x) => set({ marca: x.target.value })}><option value="">Não marcar</option><option value="c1">Estudado</option><option value="c2">Revisado</option></select></Campo>
-        <button className="botao largo">Salvar estudo</button>
-      </form>
-    </Cartao>
   );
 }

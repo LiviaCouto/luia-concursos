@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
-import { aproveitamento, br, bs, diaSemana, dif, f1, hoje, itens, lista, notasPorTopico, novoId, num, pertenceMateria, progresso, resumo, soma, somaLogs } from "../lib.js";
-import { Barras, BotaoApagar, Campo, Cartao, Numeros, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import { aproveitamento, br, diaSemana, f1, hoje, itens, lista, notasPorTopico, novoId, num, pertenceMateria, pl, progresso, resumo, soma, somaLogs } from "../lib.js";
+import { BotaoApagar, Campo, Cartao, Ficha, Icone, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import { GraficoHoras, GraficoQuestoes, Rosca, porTempo } from "../graficos.jsx";
 
 export default function Desempenho() {
   const [parte, setParte] = useState("ritmo");
@@ -16,49 +17,49 @@ export default function Desempenho() {
 }
 const pct = (v) => (v == null ? "—" : v + "%");
 
+const PERIODOS = [["7", "7 dias"], ["30", "30 dias"], ["90", "90 dias"], ["", "Desde o início"]];
 function Evolucao() {
-  const { items, bib, cargo: c, cf, avisar } = useApp();
-  const [mais, setMais] = useState(false), h = hoje(), r = resumo(items, c);
-  let plano = 0, dias = 0;
-  for (let i = 6; i >= 0; i--) { const d = soma(h, -i); if (d >= cf.ini) { plano += cf.dias[diaSemana(d)]; dias++; } }
-  const nome = c.saldo ? "Saldo" : "Acerto";
+  const { items, bib, cargo: c, cf, ir } = useApp();
+  const [per, setPer] = useState("30"), h = hoje(), r = resumo(items, c), nome = c.saldo ? "Saldo" : "Acerto";
+  const primeiro = r.logs.reduce((a, l) => (l.d < a ? l.d : a), cf.ini < h ? cf.ini : h), de = per ? soma(h, 1 - per) : primeiro;
+  const logs = r.logs.filter((l) => l.d >= de && l.d <= h), o = somaLogs(logs), dias = new Set(logs.filter((l) => l.m || itens(somaLogs([l]))).map((l) => l.d)).size;
+  // Só cobra os dias depois do começo do plano, fora as folgas e o dia de hoje.
+  let falhou = 0; const estudou = new Set(logs.map((l) => l.d));
+  for (let d = de > cf.ini ? de : cf.ini; d < h; d = soma(d, 1)) if (cf.dias[diaSemana(d)] && !estudou.has(d)) falhou++;
+  const acerto = aproveitamento(o, false), t = porTempo(logs, de), por = t.semanal ? "Por semana" : "Por dia";
+  const mats = c.materias.map((e) => ({ e, o: somaLogs(logs.filter(pertenceMateria(e))), p: progresso(items, e.top) }));
+  const baixas = mats.filter((m) => itens(m.o) >= 5 && aproveitamento(m.o, false) < cf.minimo).sort((a, b) => aproveitamento(a.o, false) - aproveitamento(b.o, false));
   const piores = [...notasPorTopico(items, c)].filter(([k]) => itens(somaLogs(r.logs.filter((l) => `${l.a}-${l.s}` === k))) >= 5).sort((a, b) => a[1] - b[1]).slice(0, 8);
-  const hist = lista(items, "log").sort((a, b) => (a.d === b.d ? (a.id < b.id ? 1 : -1) : a.d < b.d ? 1 : -1));
   return (
     <>
-      <Cartao titulo="Edital coberto" texto={`${c.orgao}, ${c.cargo}`}><Barras p={r.prog} /></Cartao>
-      <Cartao titulo="Ritmo">
-        <Numeros l={[[f1(r.total.m / 60) + "h", "estudadas no total"], [f1(r.semana.m / 60) + "h", "nos últimos 7 dias"], [itens(r.total), "questões feitas"], [pct(aproveitamento(r.total, c.saldo)), nome.toLowerCase() + " geral"]]} />
-        <Semana logs={r.logs} />
-        {dias > 0 && plano > 0 && <p className="mudo peq">{r.semana.m >= plano ? `Você cumpriu as ${f1(plano / 60)}h previstas na rotina para esse período.` : `Sua rotina previa ${f1(plano / 60)}h ${dias < 7 ? "desde o começo do plano" : "nesses 7 dias"}. Faltaram ${f1((plano - r.semana.m) / 60)}h.`}</p>}
-        <p className="mudo peq">Conta o estudo em qualquer cargo, desde que o tópico também esteja neste edital.</p>
-      </Cartao>
+      <div className="filtro-periodo"><Segmentos valor={per} mudar={setPer} opcoes={PERIODOS} /><span className="mudo">{br(de)} a {br(h)}</span></div>
+      {baixas.length > 0 && <p className="faixa-alerta"><Icone nome="aviso" /><span><b>{baixas[0].e.nome}</b> está com {aproveitamento(baixas[0].o, false)}% de acerto, abaixo do seu mínimo de {cf.minimo}%.{baixas.length > 1 && ` Outras ${baixas.length - 1} também estão abaixo.`}</span></p>}
+      <div className="resumo">
+        <section className="cartao r-rosca"><h2>Desempenho</h2><Ficha nome="alvo" tom="terra" />
+          <Rosca o={o} centro={acerto == null ? "—" : `${acerto}%`} legenda="de acerto" />
+          <p className="mudo">{itens(o) ? `${pl(itens(o), "questão resolvida", "questões resolvidas")}${c.saldo ? `, saldo de ${aproveitamento(o, true)}%` : ""}` : "Nenhuma questão neste período"}</p></section>
+        <section className="cartao"><h2>Tempo de estudo</h2><Ficha nome="relogio" /><p><b>{dias ? `${f1(o.m / 60 / dias)}h` : "0h"}</b> por dia estudado, em média</p><p className="grande">{f1(o.m / 60)}h</p></section>
+        <section className="cartao"><h2>Constância</h2><Ficha nome="chama" tom="terra" /><p><b>{dias}</b> {dias === 1 ? "dia estudado" : "dias estudados"}<br /><b>{falhou}</b> sem estudo, fora as folgas</p><p className="grande">{dias + falhou ? Math.round((100 * dias) / (dias + falhou)) : 0}%</p></section>
+        <section className="cartao"><h2>Questões</h2><Ficha nome="conteudo" tom="terra" /><p><b>{o.c}</b> certas, <b>{o.e}</b> erradas</p><p className="grande">{itens(o)}</p></section>
+        <section className="cartao"><h2>Progresso no edital</h2><Ficha nome="livro" /><p><b>{r.prog.c1}</b> estudados, <b>{r.prog.n - r.prog.c1}</b> pendentes<br /><b>{r.prog.c2}</b> {r.prog.c2 === 1 ? "revisado" : "revisados"}</p><p className="grande">{r.prog.p1}%</p></section>
+      </div>
+      <div className="colunas">
+        <Cartao titulo="Horas estudadas" texto={por}><GraficoHoras dados={t.dados} /></Cartao>
+        <Cartao titulo="Questões resolvidas" texto={por}><GraficoQuestoes dados={t.dados} /></Cartao>
+      </div>
       <Cartao titulo="Por matéria">
         {!c.materias.length ? <Vazio>Este concurso ainda não tem matérias.</Vazio> : <div className="rolar"><table>
           <thead><tr><th>Matéria</th><th>Estudado</th><th>Revisado</th><th>Horas</th><th>Questões</th><th>{nome}</th></tr></thead>
-          <tbody>{c.materias.map((e) => { const o = somaLogs(r.logs.filter(pertenceMateria(e))), p = progresso(items, e.top); return <tr key={e.id}><td>{e.nome}</td><td>{p.p1}%</td><td>{p.p2}%</td><td>{f1(o.m / 60)}h</td><td>{itens(o)}</td><td>{pct(aproveitamento(o, c.saldo))}</td></tr>; })}</tbody>
+          <tbody>{mats.map(({ e, o, p }) => <tr key={e.id}><td>{e.nome}</td><td>{p.p1}%</td><td>{p.p2}%</td><td>{f1(o.m / 60)}h</td><td>{itens(o)}</td><td>{pct(aproveitamento(o, c.saldo))}</td></tr>)}</tbody>
         </table></div>}
-        {c.saldo && <p className="mudo peq">Saldo é (certas − erradas) ÷ questões, porque nesta banca cada erro desconta um acerto.</p>}
+        <p className="mudo peq">Horas e questões são do período escolhido, em qualquer concurso com o mesmo tópico.{c.saldo && " Saldo é (certas − erradas) ÷ questões, porque nesta banca cada erro desconta um acerto."}</p>
       </Cartao>
-      <div className="colunas">
-        <Cartao titulo="Piores tópicos" texto="Com pelo menos 5 questões feitas.">
-          {piores.map(([k, v]) => <div className="linha" key={k}><span>{bib.topicos.get(k).t}<small>{bib.mapa.get(bib.topicos.get(k).mat).nome}</small></span><Selo tom={v >= 60 ? "ok" : "alerta"}>{v}%</Selo></div>)}
-          {!piores.length && <Vazio>Lance questões por tópico para ver esta lista.</Vazio>}
-        </Cartao>
-        <Cartao titulo="Histórico de estudos" texto="De todos os cargos.">
-          {hist.slice(0, mais ? undefined : 6).map((l) => <div className="linha" key={l.id}><span>{bib.topicos.get(`${l.a}-${l.s}`)?.t || bib.mapa.get(l.a)?.nome || "Outra matéria"}<small>{br(l.d)}, {l.m || 0} min{itens(somaLogs([l])) ? `, ${l.c || 0} certas, ${l.e || 0} erradas, ${l.b || 0} em branco` : ""}</small></span><BotaoApagar aoApagar={() => { gravar({ [l.id]: null }); avisar("Estudo excluído"); }} /></div>)}
-          {!hist.length && <Vazio>Nenhum estudo lançado.</Vazio>}
-          {hist.length > 6 && <button type="button" className="botao claro" onClick={() => setMais(!mais)}>{mais ? "Mostrar menos" : `Ver todos (${hist.length})`}</button>}
-        </Cartao>
-      </div>
+      <Cartao titulo="Tópicos para reforçar" texto="Os de menor nota, com pelo menos 5 questões feitas." acao={<button type="button" className="botao claro" onClick={() => ir("revisoes")}>Revisões</button>}>
+        {piores.map(([k, v]) => <div className="linha" key={k}><span>{bib.topicos.get(k).t}<small>{bib.mapa.get(bib.topicos.get(k).mat).nome}</small></span><Selo tom={v >= cf.minimo ? "ok" : "alerta"}>{v}%</Selo></div>)}
+        {!piores.length && <Vazio>Lance questões por tópico para ver esta lista.</Vazio>}
+      </Cartao>
     </>
   );
-}
-
-// Minutos por dia na última semana.
-function Semana({ logs }) {
-  const h = hoje(), d = Array.from({ length: 7 }, (_, i) => soma(h, i - 6)), v = d.map((x) => somaLogs(logs.filter((l) => l.d === x)).m), max = Math.max(60, ...v);
-  return <div className="semana" role="img" aria-label={"Minutos por dia: " + d.map((x, i) => `${bs(x)} ${v[i]}`).join(", ")}>{d.map((x, i) => <div key={x}><small>{v[i] || ""}</small><i style={{ height: `${Math.max(2, (90 * v[i]) / max)}px` }} /><span>{dif(x, h) === 0 ? "hoje" : bs(x)}</span></div>)}</div>;
 }
 
 function Simulados() {

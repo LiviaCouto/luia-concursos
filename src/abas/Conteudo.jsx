@@ -1,19 +1,12 @@
 import { useState } from "react";
-import { lista, pertence, progresso, topicosDe } from "../lib.js";
-import { Barras, Campo, Cartao, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
-import { CartaoErro, FormErro } from "./Erros.jsx";
+import { progresso, topicosDe } from "../lib.js";
+import { Barras, Cartao, Selo, Vazio, useApp } from "../ui.jsx";
 
 const CONF = { conferir: "Conferir tópicos no edital", provavel: "A confirmar no edital" };
 
 export default function Conteudo() {
-  const { items, cargo: c, ir } = useApp();
-  const [parte, setParte] = useState("topicos"), erros = lista(items, "erro").filter(pertence(c)).length;
-  return (
-    <>
-      <Segmentos valor={parte} mudar={setParte} opcoes={[["topicos", "Tópicos do edital"], ["erros", `Caderno de erros${erros ? ` (${erros})` : ""}`]]} />
-      {!c.materias.length ? <Cartao><Vazio>Este concurso ainda não tem matérias. <button type="button" className="link" onClick={() => ir("radar")}>Abra o Radar e toque em Editar</button> para incluir.</Vazio></Cartao> : parte === "topicos" ? <Topicos /> : <Caderno />}
-    </>
-  );
+  const { cargo: c, ir } = useApp();
+  return c.materias.length ? <Topicos /> : <Cartao><Vazio>Este concurso ainda não tem matérias. <button type="button" className="link" onClick={() => ir("radar")}>Abra o Radar e toque em Editar</button> para incluir.</Vazio></Cartao>;
 }
 
 function Topicos() {
@@ -46,22 +39,5 @@ function Topicos() {
         );
       })}
     </>
-  );
-}
-
-function Caderno() {
-  const { items, cargo: c } = useApp();
-  const [f, setF] = useState("");
-  const e = c.materias.find((x) => x.id === f), tops = e && new Set(e.top);
-  const l = lista(items, "erro").filter(pertence(c)).filter((x) => !e || (x.s !== "" && x.s != null ? tops.has(`${x.a}-${x.s}`) : x.a === e.id)).sort((a, b) => ((a.next || "9") < (b.next || "9") ? -1 : 1));
-  return (
-    <div className="colunas">
-      <Cartao titulo="Registrar erro" texto="Volta para revisão em 1, 7 e 30 dias, em todos os cargos com essa matéria."><FormErro /></Cartao>
-      <Cartao titulo="Erros registrados">
-        <Campo nome="Matéria"><select value={f} onChange={(x) => setF(x.target.value)}><option value="">Todas</option>{c.materias.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></Campo>
-        {l.map((x) => <CartaoErro key={x.id} erro={x} />)}
-        {!l.length && <Vazio>Nenhum erro registrado.</Vazio>}
-      </Cartao>
-    </div>
   );
 }
