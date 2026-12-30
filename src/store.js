@@ -23,7 +23,7 @@ function ler() {
 }
 function guardar() {
   try { localStorage.setItem(LS, JSON.stringify({ items, dirty: sujo })); return true; }
-  catch { estado = "Não consegui salvar neste aparelho. Baixe uma cópia em Ajustes."; return false; }
+  catch { estado = tab ? "Sem espaço para guardar neste aparelho. Fique com internet para salvar na conta." : "Não consegui salvar neste aparelho. Baixe uma cópia em Preferências."; return false; }
 }
 ler(); avisar();
 // Outra aba aberta no mesmo navegador.

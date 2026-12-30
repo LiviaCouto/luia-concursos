@@ -1,18 +1,19 @@
 import { useState } from "react";
-import { desfazer, naoQuerer, querer, vi } from "../avisos.js";
+import { areaDe, desfazer, naoQuerer, querer, vi } from "../avisos.js";
 import { gravar } from "../store.js";
 import { STATUS, br, emDias, hoje } from "../lib.js";
-import { Cartao, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import { Cartao, FiltroArea, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
 
 export default function Avisos() {
-  const { avisos, ir } = useApp(), [tipo, setTipo] = useState(""), [ver, setVer] = useState("novos");
-  const f = (l) => l.filter((a) => !tipo || a.tipo === tipo), novos = f(avisos.novos), mud = f(avisos.mudancas), rec = f(avisos.recusados);
+  const { avisos, ir } = useApp(), [tipo, setTipo] = useState(""), [area, setArea] = useState(""), [ver, setVer] = useState("novos");
+  const f = (l) => l.filter((a) => (!tipo || a.tipo === tipo) && (!area || areaDe(a) === area)), novos = f(avisos.novos), mud = avisos.mudancas, rec = f(avisos.recusados);
   return (
     <>
       <Segmentos valor={tipo} mudar={setTipo} opcoes={[["", "Todos"], ["concurso", "Concursos"], ["mestrado", "Mestrados"]]} />
+      <FiltroArea valor={area} mudar={setArea} areas={[...avisos.novos, ...avisos.recusados].map(areaDe)} />
       {mud.length > 0 && <Cartao titulo="Mudou no que você acompanha" icone="aviso" tom="terra" texto="Já atualizei o Radar, as Datas e a contagem.">{mud.map((a) => <Mudanca key={a.id} a={a} />)}</Cartao>}
       <div className="topo-lista"><h2>{ver === "novos" ? "Editais novos" : "Não quero"}</h2>{(rec.length > 0 || ver !== "novos") && <button type="button" className="link" onClick={() => setVer(ver === "novos" ? "nao" : "novos")}>{ver === "novos" ? `Ver os que não quero (${rec.length})` : "Voltar aos novos"}</button>}</div>
-      {ver === "novos" && !novos.length && <Cartao><Vazio>Nenhum edital novo. O que você quis está no <button type="button" className="link" onClick={() => ir("radar")}>Radar</button>.</Vazio></Cartao>}
+      {ver === "novos" && !novos.length && <Cartao><Vazio>{area || tipo ? "Nenhum edital novo com esse filtro." : "Nenhum edital novo."} O que você quis está no <button type="button" className="link" onClick={() => ir("radar")}>Radar</button>.</Vazio></Cartao>}
       <div className="cargos">{(ver === "novos" ? novos : rec).map((a) => <Aviso key={a.id} a={a} recusado={ver !== "novos"} />)}</div>
     </>
   );

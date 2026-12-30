@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
-import { aproveitamento, br, diaSemana, f1, hoje, itens, lista, notasPorTopico, novoId, num, pertenceMateria, pl, progresso, resumo, soma, somaLogs } from "../lib.js";
+import { aproveitamento, br, diaSemana, hm, hoje, itens, lista, notasPorTopico, novoId, num, pertenceMateria, pl, progresso, resumo, soma, somaLogs } from "../lib.js";
 import { BotaoApagar, Campo, Cartao, Ficha, Icone, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
 import { GraficoHoras, GraficoQuestoes, Rosca, porTempo } from "../graficos.jsx";
 
@@ -38,7 +38,7 @@ function Evolucao() {
         <section className="cartao r-rosca"><h2>Desempenho</h2><Ficha nome="alvo" tom="terra" />
           <Rosca o={o} centro={acerto == null ? "—" : `${acerto}%`} legenda="de acerto" />
           <p className="mudo">{itens(o) ? `${pl(itens(o), "questão resolvida", "questões resolvidas")}${c.saldo ? `, saldo de ${aproveitamento(o, true)}%` : ""}` : "Nenhuma questão neste período"}</p></section>
-        <section className="cartao"><h2>Tempo de estudo</h2><Ficha nome="relogio" /><p><b>{dias ? `${f1(o.m / 60 / dias)}h` : "0h"}</b> por dia estudado, em média</p><p className="grande">{f1(o.m / 60)}h</p></section>
+        <section className="cartao"><h2>Tempo de estudo</h2><Ficha nome="relogio" /><p><b>{hm(dias ? o.m / dias : 0)}</b> por dia estudado, em média</p><p className="grande">{hm(o.m)}</p></section>
         <section className="cartao"><h2>Constância</h2><Ficha nome="chama" tom="terra" /><p><b>{dias}</b> {dias === 1 ? "dia estudado" : "dias estudados"}<br /><b>{falhou}</b> sem estudo, fora as folgas</p><p className="grande">{dias + falhou ? Math.round((100 * dias) / (dias + falhou)) : 0}%</p></section>
         <section className="cartao"><h2>Questões</h2><Ficha nome="conteudo" tom="terra" /><p><b>{o.c}</b> certas, <b>{o.e}</b> erradas</p><p className="grande">{itens(o)}</p></section>
         <section className="cartao"><h2>Progresso no edital</h2><Ficha nome="livro" /><p><b>{r.prog.c1}</b> estudados, <b>{r.prog.n - r.prog.c1}</b> pendentes<br /><b>{r.prog.c2}</b> {r.prog.c2 === 1 ? "revisado" : "revisados"}</p><p className="grande">{r.prog.p1}%</p></section>
@@ -50,7 +50,7 @@ function Evolucao() {
       <Cartao titulo="Por matéria">
         {!c.materias.length ? <Vazio>Este concurso ainda não tem matérias.</Vazio> : <div className="rolar"><table>
           <thead><tr><th>Matéria</th><th>Estudado</th><th>Revisado</th><th>Horas</th><th>Questões</th><th>{nome}</th></tr></thead>
-          <tbody>{mats.map(({ e, o, p }) => <tr key={e.id}><td>{e.nome}</td><td>{p.p1}%</td><td>{p.p2}%</td><td>{f1(o.m / 60)}h</td><td>{itens(o)}</td><td>{pct(aproveitamento(o, c.saldo))}</td></tr>)}</tbody>
+          <tbody>{mats.map(({ e, o, p }) => <tr key={e.id}><td>{e.nome}</td><td>{p.p1}%</td><td>{p.p2}%</td><td>{hm(o.m)}</td><td>{itens(o)}</td><td>{pct(aproveitamento(o, c.saldo))}</td></tr>)}</tbody>
         </table></div>}
         <p className="mudo peq">Horas e questões são do período escolhido, em qualquer concurso com o mesmo tópico.{c.saldo && " Saldo é (certas − erradas) ÷ questões, porque nesta banca cada erro desconta um acerto."}</p>
       </Cartao>

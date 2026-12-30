@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { exportar, importar, mudarCfg } from "../store.js";
-import { f1, hoje, nomeCurto, num } from "../lib.js";
+import { hm, hoje, nomeCurto, num } from "../lib.js";
 import { Campo, Cartao, useApp } from "../ui.jsx";
 
 export default function Preferencias() {
@@ -26,12 +26,13 @@ export default function Preferencias() {
           <button className="botao">Salvar preferências</button>
         </form>
       </Cartao>
-      <Cartao titulo="Metas e rotina" texto={`${f1(semana / 60)}h e ${Math.round((semana * cf.iph) / 60)} questões por semana.`} acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Mudar</button>} />
-      <Cartao titulo="Cópia de segurança" texto={estado}>
+      <Cartao titulo="Metas e rotina" texto={`${hm(semana)} e ${Math.round((semana * cf.iph) / 60)} questões por semana.`} acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Mudar</button>} />
+      {/* Com login, tudo fica na conta. A cópia em arquivo só faz sentido sem ela. */}
+      {!sair && <Cartao titulo="Cópia de segurança" texto={estado}>
         <div className="grade"><button type="button" className="botao claro" onClick={baixar}>Baixar meus dados</button><Campo nome="Restaurar de um arquivo"><input type="file" accept=".json,application/json" onChange={restaurar} /></Campo></div>
         <p className="mudo peq">Restaurar junta o arquivo com o que já está aqui. Se a mesma informação existir nos dois, vale a do arquivo.</p>
-      </Cartao>
-      {sair && <Cartao titulo="Conta" texto="Seu progresso aparece em qualquer aparelho em que você entrar." acao={<button type="button" className="botao claro" onClick={sair}>Sair da conta</button>} />}
+      </Cartao>}
+      {sair && <Cartao titulo="Conta" texto={`${estado.replace(/\.$/, "")}. Seu progresso aparece em qualquer aparelho em que você entrar.`} acao={<button type="button" className="botao claro" onClick={sair}>Sair da conta</button>} />}
     </>
   );
 }

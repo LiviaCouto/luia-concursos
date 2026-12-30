@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { aproveitamento, f1, fraco, itens, porTopico, progresso, topicosDe } from "../lib.js";
+import { aproveitamento, fraco, hm, itens, porTopico, progresso, topicosDe } from "../lib.js";
 import { Barras, Cartao, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
 
 const CONF = { conferir: "Conferir tópicos no edital", provavel: "A confirmar no edital" };
@@ -35,7 +35,7 @@ function Topicos() {
             <Barras p={progresso(items, e.top)} />
             {on && <div className="topicos">
               <div className="topico titulo"><span>Tópico</span><span className="est">Tempo</span><span className="est">Certas</span><span className="est">Erradas</span><span className="est">Acerto</span><span>Estudado</span><span>Revisado</span></div>
-              {e.top.filter(passa).map((k) => { const m = items["top-" + k] || {}, t = bib.topicos.get(k).t, o = est.get(k), a = o ? aproveitamento(o, false) : null, tempo = o?.m ? (o.m < 60 ? `${o.m} min` : `${f1(o.m / 60)}h`) : "—"; return (
+              {e.top.filter(passa).map((k) => { const m = items["top-" + k] || {}, t = bib.topicos.get(k).t, o = est.get(k), a = o ? aproveitamento(o, false) : null, tempo = o?.m ? hm(o.m) : "—"; return (
                 <div className="topico" key={k}><span>{t}{o && <small className="est-cel">{[o.m && tempo, itens(o) && `${o.c} certas, ${o.e} erradas`, a != null && `${a}% de acerto`].filter(Boolean).join(" · ")}</small>}</span>
                   <span className="est">{tempo}</span><span className="est">{o ? o.c : "—"}</span><span className="est">{o ? o.e : "—"}</span><span className="est">{a == null ? "—" : itens(o) < 5 ? `${a}%` : <Selo tom={a >= cf.minimo ? "ok" : "alerta"}>{a}%</Selo>}</span>{[["c1", "Estudado"], ["c2", "Revisado"]].map(([x, n]) => <label key={x}><input type="checkbox" className={x} checked={!!m[x]} aria-label={`${n}: ${t}`} onChange={(ev) => marcar(k, x, ev.target.checked)} /></label>)}</div>); })}
               {links.length > 0 && <p className="links">{links.map((l) => <a key={l[1]} href={l[1]} target="_blank" rel="noopener noreferrer">{l[0]}</a>)}</p>}

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
 import { AREAS, STATUS, ehData, hoje, linkSeguro, normal, novoId } from "../lib.js";
-import { Campo, Cartao, Selo, useApp } from "../ui.jsx";
+import { useCamada } from "../rota.js";
+import { Campo, Cartao, SairSemSalvar, Selo, useApp } from "../ui.jsx";
 
 const VAZIO = { orgao: "", cargo: "", curto: "", area: "TI", status: "edital", banca: "", vagas: "", salario: "", inscDe: "", inscAte: "", prova: "", link: "", obs: "", saldo: false, datas: [], materias: [] };
 
@@ -11,6 +12,7 @@ export default function FormConcurso({ inicial, fechar }) {
   // Matérias e tópicos criados aqui só são gravados ao salvar.
   const [novas, setNovas] = useState({});          // id da matéria -> { n?, t: [{id, t}] }
   const [nome, setNome] = useState(""), [aberta, setAberta] = useState(null);
+  const agora = JSON.stringify([f, novas, nome]), [original] = useState(agora), camada = useCamada({ tela: true, fechar, sujo: () => agora !== original });
   const set = (o) => setF((x) => ({ ...x, ...o }));
   const texto = (rot, k, extra = {}) => <Campo nome={rot} largo={extra.largo}><input value={f[k] || ""} type={extra.type || "text"} maxLength={extra.type ? undefined : 300} placeholder={extra.ex} onChange={(x) => set({ [k]: x.target.value })} /></Campo>;
 
@@ -77,7 +79,8 @@ export default function FormConcurso({ inicial, fechar }) {
 
   return (
     <form onSubmit={salvar}>
-      <Cartao titulo={inicial ? "Editar concurso" : "Novo concurso"} texto="Só órgão e cargo são obrigatórios." acao={<button type="button" className="botao claro" onClick={fechar}>Cancelar</button>}>
+      <SairSemSalvar camada={camada} />
+      <Cartao titulo={inicial ? "Editar concurso" : "Novo concurso"} texto="Só órgão e cargo são obrigatórios." acao={<button type="button" className="botao claro" onClick={camada.sair}>Cancelar</button>}>
         <div className="grade">
           {texto("Órgão", "orgao", { ex: "Ex.: Banco Central" })}{texto("Cargo", "cargo", { ex: "Ex.: Analista de TI" })}
           <Campo nome="Área"><select value={f.area} onChange={(x) => set({ area: x.target.value })}>{AREAS.map((a) => <option key={a}>{a}</option>)}</select></Campo>
@@ -122,7 +125,7 @@ export default function FormConcurso({ inicial, fechar }) {
           <button type="button" className="botao claro" onClick={criar}>Criar matéria</button>
         </div>
       </Cartao>
-      <div className="salvar"><button className="botao">{inicial ? "Salvar alterações" : "Criar concurso"}</button><button type="button" className="botao claro" onClick={fechar}>Cancelar</button></div>
+      <div className="salvar"><button className="botao">{inicial ? "Salvar alterações" : "Criar concurso"}</button><button type="button" className="botao claro" onClick={camada.sair}>Cancelar</button></div>
     </form>
   );
 }

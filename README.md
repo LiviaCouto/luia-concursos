@@ -26,7 +26,7 @@ Se o repositório já está ligado à Vercel, cada envio para a branch `main` pu
 
 - O progresso fica na conta, na tabela `luia_dados` do Supabase, e aparece em qualquer aparelho depois do login. Sem internet, o app guarda no aparelho e envia depois.
 - No primeiro login, o que já estava salvo naquele navegador sobe para a conta.
-- **Preferências > Baixar meus dados** gera uma cópia em arquivo. A cópia do app antigo da ANPD também funciona.
+- Sem login, **Preferências > Baixar meus dados** gera uma cópia em arquivo. Com login, esse cartão não aparece: tudo já está na conta.
 
 Para preparar um projeto novo no Supabase:
 

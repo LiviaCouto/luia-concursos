@@ -1,17 +1,25 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
-import { STATUS, br, ehData, emDias, f1, hoje, linkSeguro, resumo } from "../lib.js";
-import { Barras, BotaoApagar, Numeros, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import { br, dif, ehData, emDias, hm, hoje, linkSeguro, resumo, STATUS } from "../lib.js";
+import { Barras, BotaoApagar, Campo, FiltroArea, Numeros, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import { pedir } from "../rota.js";
+import { areaDe } from "../avisos.js";
+import Prazos from "./Prazos.jsx";
 import Mestrados from "./Mestrados.jsx";
 import FormConcurso from "./FormConcurso.jsx";
 
+const PERIODOS = [["", "Qualquer data"], ["30", "Próximos 30 dias"], ["60", "Próximos 60 dias"], ["90", "Próximos 90 dias"], ["semdata", "Sem data de prova"], ["passou", "Já realizadas"]];
+
 export default function Radar() {
-  const { todos, pedido, ir } = useApp();
-  const [form, setForm] = useState(pedido), [arq, setArq] = useState(false), [parte, setParte] = useState("conc");
-  if (form) return <FormConcurso inicial={form === "novo" ? null : form} fechar={() => { setForm(null); ir("radar"); }} />;
-  const nArq = todos.filter((c) => c.arq).length, verArq = arq && nArq > 0, l = todos.filter((c) => !!c.arq === verArq);
-  const partes = <Segmentos valor={parte} mudar={setParte} opcoes={[["conc", "Concursos"], ["mest", "Mestrados"]]} />;
-  if (parte === "mest") return <>{partes}<Mestrados /></>;
+  const { todos, pedido, limparPedido, avisos } = useApp();
+  const [form, setForm] = useState(pedido), [arq, setArq] = useState(false), [parte, setParte] = useState("conc"), [area, setArea] = useState(""), [status, setStatus] = useState(""), [periodo, setPeriodo] = useState("");
+  if (form) return <FormConcurso inicial={form === "novo" ? null : form} fechar={() => { setForm(null); limparPedido(); }} />;
+  const nArq = todos.filter((c) => c.arq).length, verArq = arq && nArq > 0, n = (c) => (ehData(c.prova) ? dif(hoje(), c.prova) : null);
+  const noPeriodo = (c) => { const x = n(c); return !periodo ? true : periodo === "semdata" ? x == null : periodo === "passou" ? x != null && x < 0 : x != null && x >= 0 && x <= +periodo; };
+  const l = todos.filter((c) => !!c.arq === verArq && (!area || c.area === area) && (!status || c.status === status) && noPeriodo(c));
+  const partes = <><Segmentos valor={parte} mudar={(v) => pedir(() => setParte(v))} opcoes={[["conc", "Concursos"], ["mest", "Mestrados"], ["prazos", "Prazos"]]} /><FiltroArea valor={area} mudar={setArea} areas={[...todos, ...avisos.mests].map(areaDe)} /></>;
+  if (parte === "prazos") return <>{partes}<Prazos area={area} /></>;
+  if (parte === "mest") return <>{partes}<Mestrados area={area} /></>;
   return (
     <>
       {partes}
@@ -19,8 +27,12 @@ export default function Radar() {
         {nArq > 0 ? <Segmentos valor={verArq} mudar={setArq} opcoes={[[false, "Ativos"], [true, `Arquivados (${nArq})`]]} /> : <p className="mudo">{l.length === 1 ? "1 cargo" : `${l.length} cargos`}</p>}
         <button type="button" className="botao" onClick={() => setForm("novo")}>Novo concurso</button>
       </div>
+      <div className="grade filtros">
+        <Campo nome="Status"><select value={status} onChange={(x) => setStatus(x.target.value)}><option value="">Todos</option>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Campo>
+        <Campo nome="Data da prova"><select value={periodo} onChange={(x) => setPeriodo(x.target.value)}>{PERIODOS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Campo>
+      </div>
       <div className="cargos">{l.map((c) => <Cargo key={c.id} c={c} editar={() => { setForm(c); scrollTo(0, 0); }} />)}</div>
-      {!l.length && <Vazio>Nenhum concurso ativo.</Vazio>}
+      {!l.length && <Vazio>Nenhum concurso com esses filtros.</Vazio>}
     </>
   );
 }
@@ -42,7 +54,7 @@ function Cargo({ c, editar }) {
         <div><dt>Prova</dt><dd>{ehData(c.prova) ? <>{br(c.prova)} <em>{r.dias < 0 ? "realizada" : emDias(c.prova)}</em></> : "sem data"}</dd></div>
       </dl>
       {c.materias.length ? <Barras p={r.prog} /> : <p className="nota">Sem matérias. Toque em Editar para incluir.</p>}
-      <Numeros l={[[f1(r.total.m / 60) + "h", "estudadas"], [f1(r.semana.m / 60) + "h", "em 7 dias"], [r.dias == null ? "—" : Math.max(0, r.dias), "dias até a prova"]]} />
+      <Numeros l={[[hm(r.total.m), "estudadas"], [hm(r.semana.m), "em 7 dias"], [r.dias == null ? "—" : Math.max(0, r.dias), "dias até a prova"]]} />
       {c.obs && <p className="mudo peq">{c.obs}</p>}
       <div className="acoes">
         {!c.arq && <button type="button" className="botao" onClick={() => { trocar(id); ir("hoje"); }}>Estudar</button>}

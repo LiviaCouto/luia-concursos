@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
-import { DIAS, aproveitamento, bs, br, chaveData, cicloDe, constancia, cronograma, diaSemana, dif, emDias, f1, hoje, itens, lista, novaVolta, pertence, pertenceMateria, pl, planoDoDia, progresso, resumo, semanaAtual, soma, somaLogs } from "../lib.js";
+import { aproveitamento, br, bs, chaveData, cicloDe, constancia, cronograma, DIAS, diaSemana, dif, emDias, hm, hoje, itens, lista, novaVolta, pertence, pertenceMateria, pl, planoDoDia, progresso, resumo, semanaAtual, soma, somaLogs } from "../lib.js";
 import { Barra, Cartao, Ficha, Icone, Vazio, useApp } from "../ui.jsx";
 import { GraficoHoras, GraficoQuestoes, porTempo } from "../graficos.jsx";
 import { CartaoCronometro } from "../casca/Registrar.jsx";
@@ -26,7 +26,7 @@ export default function Hoje() {
           <p className="valor">{n == null ? (c.status === "aguardando" ? "Aguardando edital" : "Sem data") : n > 1 ? <>{n} <small>dias para a prova</small></> : n === 1 ? "A prova é amanhã" : n === 0 ? "A prova é hoje" : "Prova realizada"}</p>
           <p>{n == null ? "A contagem começa quando houver data." : `${br(c.prova)}, ${DIAS[diaSemana(c.prova)].toLowerCase()}`}</p></section>
         <section className="indicador"><h2>Progresso no edital</h2><Ficha nome="livro" /><p className="valor">{r.prog.p1}%</p><p className="mudo">{r.prog.c1} de {r.prog.n} tópicos, {r.prog.p2}% revisado</p></section>
-        <section className="indicador"><h2>Tempo de estudo</h2><Ficha nome="relogio" tom="terra" /><p className="valor">{f1(r.total.m / 60)}h</p><p className="mudo">{feito.m ? `${feito.m} min hoje` : "Nada registrado hoje"}</p></section>
+        <section className="indicador"><h2>Tempo de estudo</h2><Ficha nome="relogio" tom="terra" /><p className="valor">{hm(r.total.m)}</p><p className="mudo">{feito.m ? `${hm(feito.m)} hoje` : "Nada registrado hoje"}</p></section>
         <section className="indicador"><h2>Desempenho</h2><Ficha nome="alvo" /><p className="valor">{nota == null ? "—" : `${nota}%`}</p><p className="mudo">{nota == null ? "Sem questões ainda" : `de acerto em ${pl(itens(r.total), "questão", "questões")}`}</p></section>
       </div>
 
@@ -40,8 +40,8 @@ export default function Hoje() {
 
       <div className="painel">
         <div>
-          <Cartao titulo="Estudar hoje" texto={p.acabou ? "" : p.antes ? `O plano começa em ${br(p.dia)}. Se quiser, já adiante.` : p.min ? `${feito.m} de ${p.min} minutos e ${itens(feito)} de ${p.itens} questões.` : "Hoje é folga na sua rotina."} acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Ver plano</button>}>
-            {p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : p.sug.map((s, i) => <div className="linha" key={s.k || i}><span>{s.t}<small>{[s.e.nome, s.m && `${s.m} min`, s.tipo ? "resolver questões" : s.rev && "revisão"].filter(Boolean).join(", ")}</small></span>
+          <Cartao titulo="Estudar hoje" texto={p.acabou ? "" : p.antes ? `O plano começa em ${br(p.dia)}. Se quiser, já adiante.` : p.min ? `${hm(feito.m)} de ${hm(p.min)} e ${itens(feito)} de ${p.itens} questões.` : "Hoje é folga na sua rotina."} acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Ver plano</button>}>
+            {p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : p.sug.map((s, i) => <div className="linha" key={s.k || i}><span>{s.t}<small>{[s.e.nome, s.m && hm(s.m), s.tipo ? "resolver questões" : s.rev && "revisão"].filter(Boolean).join(", ")}</small></span>
               <div className="acoes">{!cron && <button type="button" className="botao claro quadrado" aria-label={`Iniciar cronômetro: ${s.t}`} onClick={() => comecar(s)}><Icone nome="tocar" /></button>}<button type="button" className="botao claro" onClick={() => abrirRegistro({ e: s.e.id, k: s.k, marca: !s.k ? "" : s.rev ? "c2" : "c1", t: s.tipo || (s.rev ? "revisao" : "teoria") })}>Registrar</button></div></div>)}
             {!p.acabou && cic?.fim && <Vazio>Você fechou a volta {cic.v} do ciclo. <button type="button" className="link" onClick={() => gravar(novaVolta(items, c))}>Começar a próxima</button></Vazio>}
             {!p.acabou && !cic && !p.sug.length && <Vazio>Você já revisou o edital inteiro.</Vazio>}
@@ -50,12 +50,12 @@ export default function Hoje() {
           </Cartao>
           <Cartao titulo="Matérias" acao={<button type="button" className="botao claro" onClick={() => ir("conteudo")}>Ver tópicos</button>}>
             <table className="materias"><thead><tr><th>Matéria</th><th>Horas</th><th>Questões</th><th>{c.saldo ? "Saldo" : "Acerto"}</th><th>Estudado</th></tr></thead>
-              <tbody>{c.materias.map((e) => { const o = somaLogs(r.logs.filter(pertenceMateria(e))), g = progresso(items, e.top), a = aproveitamento(o, c.saldo); return <tr key={e.id}><td>{e.nome}</td><td>{f1(o.m / 60)}h</td><td>{itens(o)}</td><td>{a == null ? "—" : `${a}%`}</td><td><span className="mini"><span className="trilho"><i style={{ width: `${g.p1}%` }} /></span>{g.p1}%</span></td></tr>; })}</tbody></table>
+              <tbody>{c.materias.map((e) => { const o = somaLogs(r.logs.filter(pertenceMateria(e))), g = progresso(items, e.top), a = aproveitamento(o, c.saldo); return <tr key={e.id}><td>{e.nome}</td><td>{hm(o.m)}</td><td>{itens(o)}</td><td>{a == null ? "—" : `${a}%`}</td><td><span className="mini"><span className="trilho"><i style={{ width: `${g.p1}%` }} /></span>{g.p1}%</span></td></tr>; })}</tbody></table>
           </Cartao>
         </div>
         <div>
           <Cartao titulo="Metas da semana" acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Mudar</button>}>
-            <div className="barras"><Barra nome="Horas de estudo" detalhe={`${f1(sem.feito.m / 60)}h de ${f1(sem.meta / 60)}h`} pct={parte(sem.feito.m, sem.meta)} /><Barra nome="Questões" tom="terra" detalhe={`${itens(sem.feito)} de ${sem.itens}`} pct={parte(itens(sem.feito), sem.itens)} /></div>
+            <div className="barras"><Barra nome="Horas de estudo" detalhe={`${hm(sem.feito.m)} de ${hm(sem.meta)}`} pct={parte(sem.feito.m, sem.meta)} /><Barra nome="Questões" tom="terra" detalhe={`${itens(sem.feito)} de ${sem.itens}`} pct={parte(itens(sem.feito), sem.itens)} /></div>
           </Cartao>
           <Cartao titulo="Estudo semanal" acao={<div className="segmentos mini-seg" role="group"><button type="button" aria-pressed={ver === "m"} onClick={() => setVer("m")}>Tempo</button><button type="button" aria-pressed={ver === "q"} onClick={() => setVer("q")}>Questões</button></div>}>
             {ver === "m" ? <GraficoHoras dados={dias7} altura={150} /> : <GraficoQuestoes dados={dias7} altura={150} />}

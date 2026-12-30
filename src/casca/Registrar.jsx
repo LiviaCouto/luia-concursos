@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { gravar } from "../store.js";
-import { bs, hoje, itens, lancar, novoId, num, semEstudo } from "../lib.js";
-import { Campo, Icone, Janela, Segmentos, useApp } from "../ui.jsx";
+import { bs, hm, hoje, itens, lancar, novoId, num, semEstudo } from "../lib.js";
+import { Campo, Icone, Janela, Segmentos, Tempo, useApp } from "../ui.jsx";
 
 export const TIPOS = { teoria: "Teoria", questoes: "Questões", revisao: "Revisão", lei: "Lei seca", aula: "Videoaula" };
 
@@ -50,7 +50,7 @@ export function CartaoCronometro({ sugestao }) {
   return (
     <section className={x ? "cartao cron-cartao ligado" : "cartao cron-cartao"} aria-label="Cronômetro">
       <div className="cron-tempo"><h2><Icone nome="timer" />Cronômetro</h2><b role="timer">{relogio(x ? x.ms : 0)}</b>
-        {x && <small>{x.rodando ? "Contando" : "Pausado"}{x.alvo ? `, bloco de ${x.alvo} min` : ""}</small>}
+        {x && <small>{x.rodando ? "Contando" : "Pausado"}{x.alvo ? `, bloco de ${hm(x.alvo)}` : ""}</small>}
         {x?.alvo > 0 && <div className="trilho"><i className="terra" style={{ width: `${Math.min(100, x.ms / 600 / x.alvo)}%` }} /></div>}</div>
       {x ? <div className="cron-info"><p><b>{x.mat}</b>{x.topico && <small>{x.topico}</small>}</p><div className="acoes"><BotaoPausa x={x} grande /><button type="button" className="botao" onClick={x.concluir}>Salvar estudo</button></div></div>
         : <div className="cron-info">
@@ -76,7 +76,7 @@ export function RegistrarEstudo({ dados = {}, fechar }) {
     const v = (x) => Math.round(num(x)), i = f.k.indexOf("-");
     const l = { ...velho, d: f.d || hoje(), a: f.k ? f.k.slice(0, i) : e.id, s: f.k ? f.k.slice(i + 1) : "", c: v(f.c), e: v(f.er), b: v(f.b), m: v(f.m) };
     if (f.t) l.t = f.t;
-    if (!itens(l) && !l.m && !f.marca) return avisar("Preencha os minutos ou as questões");
+    if (!itens(l) && !l.m && !f.marca) return avisar("Preencha o tempo ou as questões");
     if (l.d > hoje()) return avisar("A data está no futuro");
     if (f.marca && !f.k) return avisar("Escolha o tópico que quer marcar");
     const m = {};
@@ -91,14 +91,14 @@ export function RegistrarEstudo({ dados = {}, fechar }) {
   };
   const n = (nome, k) => <Campo nome={nome}><input type="number" min="0" inputMode="numeric" value={f[k]} onChange={(x) => set({ [k]: x.target.value })} /></Campo>;
   return (
-    <Janela titulo={velho ? "Corrigir estudo" : "Adicionar estudo"} texto={`${c.orgao}, ${c.curto || c.cargo}`} fechar={fechar}>
+    <Janela titulo={velho ? "Corrigir estudo" : "Adicionar estudo"} texto={`${c.orgao}, ${c.curto || c.cargo}`} fechar={fechar} cuidar>
       {!velho && !dados.cron && <Segmentos valor={caderno} mudar={setCaderno} opcoes={[[false, "Um estudo"], [true, "Caderno de questões"]]} />}
       {caderno ? <Caderno fechar={fechar} inicial={f.k || e.id} /> : <form className="grade" onSubmit={salvar} id="registrar">
         <Campo nome="Matéria" largo><select value={e.id} onChange={(x) => set({ e: x.target.value, k: "", marca: "" })}>{c.materias.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></Campo>
         <Campo nome="Tópico" largo><select value={f.k} onChange={(x) => set({ k: x.target.value, marca: x.target.value ? f.marca : "" })}><option value="">Matéria em geral</option>{e.top.map((k) => <option key={k} value={k}>{bib.topicos.get(k).t}</option>)}</select></Campo>
         <Campo nome="Tipo"><select value={f.t} onChange={(x) => set({ t: x.target.value })}>{velho && !velho.t && <option value="">Não informado</option>}{Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Campo>
         <Campo nome="Data"><input type="date" value={f.d} max={hoje()} onChange={(x) => set({ d: x.target.value })} /></Campo>
-        {n("Minutos", "m")}{n("Certas", "c")}{n("Erradas", "er")}{n("Em branco", "b")}
+        <Tempo nome="Tempo" valor={f.m} mudar={(m) => set({ m })} />{n("Certas", "c")}{n("Erradas", "er")}{n("Em branco", "b")}
         <Campo nome="Marcar o tópico como" largo><select value={f.marca} onChange={(x) => set({ marca: x.target.value })}><option value="">Não marcar</option><option value="c1">Estudado</option><option value="c2">Revisado</option></select></Campo>
         <div className="acoes largo"><button className="botao">{velho ? "Salvar correção" : "Salvar estudo"}</button>{dados.cron && <button type="button" className="botao claro perigo" onClick={() => { setCron(null); fechar(); }}>Descartar tempo</button>}</div>
       </form>}
@@ -138,7 +138,7 @@ function Caderno({ fechar, inicial }) {
         {l.length > 1 && <button type="button" className="fechar" aria-label="Tirar assunto" onClick={() => setL(l.filter((_, j) => j !== i))}><Icone nome="fechar" /></button>}
       </div>)}
       <button type="button" className="botao claro" onClick={() => setL([...l, { ...LINHA, k: l.at(-1).k }])}><Icone nome="mais" />Outro assunto</button>
-      <div className="grade caderno-fim">{n("Minutos no total", m, setM)}<Campo nome="Data"><input type="date" value={d} max={hoje()} onChange={(x) => setD(x.target.value)} /></Campo></div>
+      <div className="grade caderno-fim"><Tempo nome="Tempo total" valor={m} mudar={setM} /><Campo nome="Data"><input type="date" value={d} max={hoje()} onChange={(x) => setD(x.target.value)} /></Campo></div>
       <p className="mudo peq">{total ? `${certas} de ${total} certas, ${Math.round((100 * certas) / total)}% de acerto. ` : ""}O tempo é dividido pelas questões de cada assunto. Os tópicos ficam marcados como estudados e entram na fila de revisão.</p>
       <div className="acoes"><button className="botao">Salvar caderno</button></div>
     </form>

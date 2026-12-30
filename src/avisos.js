@@ -1,10 +1,10 @@
 // Central de avisos. Uma busca diária grava avisos.json na branch "avisos" deste repositório, só com dados públicos de editais.
 //   dec-<id>  decisão sobre um aviso: { s: "sim" ou "nao", ref: chave criada, visto, v: mudança desfeita }
 import { useEffect, useState } from "react";
-import { ehData, linkSeguro, lista, normal, novoId, porProva } from "./lib.js";
+import { AREAS, ehData, linkSeguro, lista, normal, novoId, porProva } from "./lib.js";
 
 const ARQUIVO = "https://raw.githubusercontent.com/LiviaCouto/luia-concursos/avisos/avisos.json", LS = "luia-avisos";
-const CONFERIDO = "2026-12-30"; // data dos concursos que já vêm no app
+const CONFERIDO = "2026-12-29"; // data dos concursos que já vêm no app
 const guardado = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
 
 // Busca ao abrir e ao voltar para a página. Sem internet, usa a última cópia.
@@ -46,6 +46,8 @@ export function central(items, base, crus) {
     const meu = (c) => (dec?.ref ? dec.ref === (a.tipo === "mestrado" ? c.id : "conc-" + c.id) : a.tipo === "concurso" && !!a.grupo && c.grupo === a.grupo);
     if (!lugar.some(meu)) { if (!dec && !a.grupo) r.novos.push(a); continue; }
     const difs = new Map();
+    // A banca que faltava entra sem alerta.
+    if (a.banca) lugar.forEach((c, i) => { if (meu(c) && !c.banca) lugar[i] = { ...c, banca: a.banca }; });
     lugar.forEach((c, i) => {
       if (!meu(c) || c.arq || a.dia <= (c.dm || CONFERIDO)) return;
       const n = {};
@@ -64,13 +66,22 @@ export function central(items, base, crus) {
   return { ...r, novos: r.novos.sort(ordem), mudancas: r.mudancas.sort(ordem), todos: todos.sort(porProva), mests: mests.sort(ordem) };
 }
 
+// Avisos e mestrados trazem a área em texto livre. Aqui ela vira uma das quatro áreas do site.
+export function areaDe(a) {
+  if (AREAS.includes(a.area)) return a.area;
+  const n = normal(`${a.area || ""} ${a.cargo || ""}`);
+  if (/professor|docente|educac|ensino|letras|linguist|portugues/.test(n)) return "Educação";
+  if (/\bti\b|sistema|dados|tecnologia|computac|software|informatica|inteligencia artificial|ciberne|seguranca da info/.test(n)) return "TI";
+  return /qualquer|superior/.test(n) ? "Qualquer formação" : "Outra";
+}
+
 export function querer(a, todos, dia) {
   const id = "a" + novoId(), dec = (ref) => ({ ["dec-" + a.id]: { s: "sim", ref } }), dm = a.dia > dia ? a.dia : dia;
   if (a.tipo === "mestrado") {
     const { id: _, tipo, grupo, titulo, status, prova, salario, banca, dia: __, ...x } = a;
     return { ["mest-" + id]: { ...x, dm }, ...dec("mest-" + id) };
   }
-  const n = normal(a.area + " " + a.cargo), area = /\bti\b|sistema|dados|tecnologia/.test(n) ? "TI" : /educac|professor/.test(n) ? "Educação" : /qualquer/.test(n) ? "Qualquer formação" : "Outra";
+  const n = normal(a.area + " " + a.cargo), area = areaDe(a);
   // Professor de Português começa com as matérias mais comuns, marcadas como "A confirmar no edital".
   const base = /professor/.test(n) && /portugue/.test(n) ? (todos.find((c) => c.id === "vitoria")?.materias || []).filter((e) => e.id !== "munic").map((e) => ({ ...e, q: null, conf: "provavel" })) : [];
   const conc = { grupo: id, orgao: a.orgao, cargo: a.cargo || "Cargo a definir", curto: "", area, status: a.status, banca: a.banca, vagas: a.vagas, salario: a.salario, inscDe: a.inscDe, inscAte: a.inscAte, prova: a.prova, link: a.link, obs: [a.taxa && `Taxa: ${a.taxa}.`, a.resumo].filter(Boolean).join(" ").slice(0, 1000), saldo: false, datas: [], materias: base, dm };

@@ -34,6 +34,8 @@ export function emDias(d) {
 
 /* ---------- configuração ---------- */
 export const INICIO = "2026-12-28";
+// A janela Trocar de concurso só mostra os que já têm edital e banca. Os outros ficam no Radar.
+export const noSeletor = (c) => c.status !== "aguardando" && !!c.banca;
 export const AREAS = ["TI", "Educação", "Qualquer formação", "Outra"];
 export const STATUS = { edital: "Edital publicado", aguardando: "Aguardando edital" };
 export function configuracao(items) {
@@ -41,6 +43,11 @@ export function configuracao(items) {
   // Até 29/12/2026 o padrão do sábado era 150 minutos. "dv" marca os tempos salvos depois disso.
   const antigo = !c.dv && String(c.dias) === "90,90,90,90,90,90,150";
   return { dif: c.dif || {}, bloco: c.bloco || 60, modo: c.modo || "ciclo", maxRev: c.maxRev || 8, dias: (!antigo && c.dias) || [90, 90, 90, 90, 90, 90, 90], iph: c.iph || 20, ini: c.ini || INICIO, sel: c.sel || "anpd3", nome: c.nome || "", inicial: c.inicial || "", minimo: c.minimo ?? 60, frase: c.frase !== false };
+}
+// Minutos no formato de horas: 90 vira "1h30". Nos dados, o tempo continua em minutos.
+export function hm(min) {
+  const t = Math.max(0, Math.round(min || 0)), h = Math.floor(t / 60), m = t % 60;
+  return !h ? `${m}min` : m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
 }
 export const lista = (items, prefixo) =>
   Object.entries(items).filter(([k, v]) => k.startsWith(prefixo + "-") && v && typeof v === "object").map(([id, v]) => ({ ...v, id }));

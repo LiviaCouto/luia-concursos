@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
-import { DIAS, br, diaSemana, f1, hoje, itens, lista, pertence, semEstudo, soma, somaLogs } from "../lib.js";
+import { br, DIAS, diaSemana, hm, hoje, itens, lista, pertence, semEstudo, soma, somaLogs } from "../lib.js";
 import { BotaoApagar, Campo, Cartao, Numeros, Segmentos, Vazio, useApp } from "../ui.jsx";
 import { TIPOS } from "../casca/Registrar.jsx";
 
@@ -24,12 +24,12 @@ export default function Historico() {
           <Campo nome="Período"><select value={per} onChange={(e) => setPer(e.target.value)}>{PERIODOS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Campo>
           <Campo nome="Matéria"><select value={mats.includes(mat) ? mat : ""} onChange={(e) => setMat(e.target.value)}><option value="">Todas</option>{mats.map((m) => <option key={m}>{m}</option>)}</select></Campo>
         </div>
-        <Numeros l={[[f1(t.m / 60) + "h", "estudadas"], [itens(t), "questões"], [dias.length, dias.length === 1 ? "dia com estudo" : "dias com estudo"]]} />
+        <Numeros l={[[hm(t.m), "estudadas"], [itens(t), "questões"], [dias.length, dias.length === 1 ? "dia com estudo" : "dias com estudo"]]} />
       </Cartao>
-      {dias.slice(0, n).map(([d, ls]) => <Cartao key={d} titulo={`${DIAS[diaSemana(d)]}, ${br(d)}`} acao={<b className="total">{f1(somaLogs(ls).m / 60)}h</b>}>
+      {dias.slice(0, n).map(([d, ls]) => <Cartao key={d} titulo={`${DIAS[diaSemana(d)]}, ${br(d)}`} acao={<b className="total">{hm(somaLogs(ls).m)}</b>}>
         {ls.sort((a, b) => (a.id < b.id ? 1 : -1)).map((x) => { const e = onde(x); return (
           <div className="linha estudo" key={x.id}>
-            <span>{topico(x) || nomeMat(x)}<small>{[topico(x) && nomeMat(x), TIPOS[x.t], `${x.m || 0} min`, quest(x)].filter(Boolean).join(" · ")}</small></span>
+            <span>{topico(x) || nomeMat(x)}<small>{[topico(x) && nomeMat(x), TIPOS[x.t], x.m > 0 && hm(x.m), quest(x)].filter(Boolean).join(" · ")}</small></span>
             <div className="acoes">{e && <button type="button" className="botao claro" onClick={() => abrirRegistro({ id: x.id, e: e.id, k: topico(x) ? `${x.a}-${x.s}` : "" })}>Corrigir</button>}<BotaoApagar aoApagar={() => { gravar({ [x.id]: null, ...semEstudo(items, x.id) }); avisar("Estudo excluído"); }} /></div>
           </div>); })}
       </Cartao>)}
