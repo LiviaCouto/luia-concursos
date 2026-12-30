@@ -1,0 +1,17 @@
+/* Identidade da Luia Concursos. Para trocar a marca, mude só este arquivo,
+   src/marca/logo.svg (logo do topo) e public/favicon.svg (ícone da aba). */
+:root {
+  --fundo: #faf8f4;
+  --papel: #ffffff;
+  --texto: #2b2f2a;
+  --mudo: #5d655b;
+  --linha: #e3dfd5;
+  --salvia: #5f7a61;
+  --salvia-escura: #46604a;
+  --salvia-clara: #e8eee5;
+  --terra: #a4492b;
+  --terra-clara: #f7e8e0;
+  --titulo: "Montserrat", system-ui, sans-serif; /* títulos */
+  --corpo: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; /* textos */
+  --apoio: "Poppins", system-ui, sans-serif; /* números, botões e menu */
+}
