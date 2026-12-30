@@ -9,7 +9,7 @@ import { FRASES } from "../data/frases.js";
 const parte = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
 
 export default function Hoje() {
-  const { items, bib, cf, cargo: c, ir, abrirRegistro, revisar, cron, setCron, avisar } = useApp();
+  const { avisos, items, bib, cf, cargo: c, ir, abrirRegistro, revisar, cron, setCron, avisar } = useApp();
   const h = hoje(), r = resumo(items, c), n = r.dias, p = planoDoDia(items, c, bib), sem = semanaAtual(items, r.logs), cons = constancia(items);
   const feito = somaLogs(lista(items, "log").filter((l) => l.d === h).filter(pertence(c)));
   const datas = cronograma(c).filter((d) => d.ate >= h && !items[chaveData(c, d.id)]?.ok).slice(0, 4), nota = aproveitamento(r.total, false);
@@ -19,6 +19,7 @@ export default function Hoje() {
   if (!c.materias.length) return <Cartao titulo={c.orgao} texto={c.cargo}><Vazio>Este concurso ainda não tem matérias. <button type="button" className="link" onClick={() => ir("radar")}>Abra o Radar e toque em Editar</button> para incluir.</Vazio></Cartao>;
   return (
     <>
+      {(avisos.novos.length > 0 || avisos.mudancas.length > 0) && <div className="faixa-alerta novidade"><Icone nome="avisos" /><span>{[avisos.novos.length && pl(avisos.novos.length, "edital novo", "editais novos"), avisos.mudancas.length && pl(avisos.mudancas.length, "mudança de data", "mudanças de data")].filter(Boolean).join(" e ")}</span><button type="button" className="botao claro" onClick={() => ir("avisos")}>Ver avisos</button></div>}
       {!p.acabou && <CartaoCronometro sugestao={p.sug[0]} />}
       <div className="indicadores">
         <section className="indicador prova-ind"><h2>{c.orgao}</h2>

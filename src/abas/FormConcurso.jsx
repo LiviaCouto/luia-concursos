@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
-import { AREAS, STATUS, ehData, linkSeguro, normal, novoId } from "../lib.js";
+import { AREAS, STATUS, ehData, hoje, linkSeguro, normal, novoId } from "../lib.js";
 import { Campo, Cartao, Selo, useApp } from "../ui.jsx";
 
 const VAZIO = { orgao: "", cargo: "", curto: "", area: "TI", status: "edital", banca: "", vagas: "", salario: "", inscDe: "", inscAte: "", prova: "", link: "", obs: "", saldo: false, datas: [], materias: [] };
@@ -65,6 +65,7 @@ export default function FormConcurso({ inicial, fechar }) {
     }
     const id = inicial?.id || "c" + novoId();
     v.grupo = v.grupo || id;
+    v.dm = hoje();
     delete v.id; delete v.pronto;
     m["conc-" + id] = v;
     gravar(m);

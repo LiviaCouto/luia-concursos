@@ -7,7 +7,7 @@ const PERIODOS = [["", "Qualquer data"], ["30", "Próximos 30 dias"], ["60", "Pr
 
 // Compara todos os concursos ativos. Hoje cuida só do cargo selecionado.
 export default function Dashboard() {
-  const { items, bib, ativos, cargo, trocar, ir, setCron, cron, avisar } = useApp(), cf = configuracao(items), h = hoje();
+  const { avisos, items, bib, ativos, cargo, trocar, ir, setCron, cron, avisar } = useApp(), cf = configuracao(items), h = hoje();
   const [area, setArea] = useState(""), [status, setStatus] = useState(""), [periodo, setPeriodo] = useState(""), [tudo, setTudo] = useState(false);
   const dias = (c) => (ehData(c.prova) ? dif(h, c.prova) : null);
   const noPeriodo = (c) => { const n = dias(c); return !periodo ? true : periodo === "semdata" ? n == null : periodo === "passou" ? n != null && n < 0 : n != null && n >= 0 && n <= +periodo; };
@@ -30,7 +30,7 @@ export default function Dashboard() {
   const total = somaLogs(d.logs), sem = semanaAtual(items, d.logs), nota = aproveitamento(total, false), atrasadas = d.revs.filter((r) => r.next < h).length;
   const grupos = [...l.reduce((m, c) => m.set(c.grupo + c.prova, [...(m.get(c.grupo + c.prova) || []), c]), new Map()).values()].map((g) => g[0]);
   const provas = grupos.filter((c) => dias(c) >= 0 && dias(c) != null).sort((a, b) => (a.prova < b.prova ? -1 : 1)), prox = provas[0];
-  const inscs = grupos.filter((c) => ehData(c.inscAte) && c.inscAte >= h && !items[chaveData(c, "insc")]?.ok).sort((a, b) => (a.inscAte < b.inscAte ? -1 : 1));
+  const inscs = [...grupos, ...(filtrou ? [] : avisos.mests)].filter((c) => ehData(c.inscAte) && c.inscAte >= h && !(c.grupo && items[chaveData(c, "insc")]?.ok)).sort((a, b) => (a.inscAte < b.inscAte ? -1 : 1));
   const ordenados = [...l].sort((a, b) => ((dias(a) ?? 9999) < 0 ? 99999 : dias(a) ?? 9999) - ((dias(b) ?? 9999) < 0 ? 99999 : dias(b) ?? 9999));
   const abrir = (c) => { trocar(c.id); ir("hoje"); };
   const estudar = (t) => {
@@ -71,7 +71,7 @@ export default function Dashboard() {
               {!provas.length && <Vazio>Nenhuma prova com data marcada.</Vazio>}
             </Cartao>
             <Cartao titulo="Prazos de inscrição">
-              {inscs.slice(0, 6).map((c) => <div className="linha" key={c.id}><span>{c.orgao}<small>{c.inscDe > h ? `abre em ${bs(c.inscDe)}` : `termina ${emDias(c.inscAte)}`}</small></span><b className={dif(h, c.inscAte) <= 7 ? "total urgente" : "total"}>{bs(c.inscAte)}</b></div>)}
+              {inscs.slice(0, 6).map((c) => <div className="linha" key={c.id}><span>{c.orgao}<small>{c.grupo ? "" : "Mestrado, "}{c.inscDe > h ? `abre em ${bs(c.inscDe)}` : `termina ${emDias(c.inscAte)}`}</small></span><b className={dif(h, c.inscAte) <= 7 ? "total urgente" : "total"}>{bs(c.inscAte)}</b></div>)}
               {!inscs.length && <Vazio>Nenhuma inscrição pela frente.</Vazio>}
             </Cartao>
             <Cartao titulo="Pontos fracos" texto={`Tópicos abaixo de ${cf.minimo}% de acerto.`}>

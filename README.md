@@ -62,6 +62,7 @@ A pasta `marca/` guarda o manual em PDF, todas as versões do logo, os ícones e
 | `src/store.js` | Salvar, sincronizar, exportar e importar |
 | `src/nuvem.js` | Login e acesso ao Supabase |
 | `src/casca/` | Menu, troca de concurso, registro de estudo e login |
+| `src/avisos.js` | Central de avisos. Lê `avisos.json` da branch `avisos`, que uma busca diária atualiza |
 | `src/graficos.jsx` | Gráficos |
 | `src/lib.js` | Datas, progresso e plano do dia |
 | `src/abas/` | Uma tela por arquivo |

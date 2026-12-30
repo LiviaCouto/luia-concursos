@@ -2,15 +2,19 @@ import { useState } from "react";
 import { gravar } from "../store.js";
 import { STATUS, br, ehData, emDias, f1, hoje, linkSeguro, resumo } from "../lib.js";
 import { Barras, BotaoApagar, Numeros, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import Mestrados from "./Mestrados.jsx";
 import FormConcurso from "./FormConcurso.jsx";
 
 export default function Radar() {
   const { todos, pedido, ir } = useApp();
-  const [form, setForm] = useState(pedido), [arq, setArq] = useState(false);
+  const [form, setForm] = useState(pedido), [arq, setArq] = useState(false), [parte, setParte] = useState("conc");
   if (form) return <FormConcurso inicial={form === "novo" ? null : form} fechar={() => { setForm(null); ir("radar"); }} />;
   const nArq = todos.filter((c) => c.arq).length, verArq = arq && nArq > 0, l = todos.filter((c) => !!c.arq === verArq);
+  const partes = <Segmentos valor={parte} mudar={setParte} opcoes={[["conc", "Concursos"], ["mest", "Mestrados"]]} />;
+  if (parte === "mest") return <>{partes}<Mestrados /></>;
   return (
     <>
+      {partes}
       <div className="topo-lista">
         {nArq > 0 ? <Segmentos valor={verArq} mudar={setArq} opcoes={[[false, "Ativos"], [true, `Arquivados (${nArq})`]]} /> : <p className="mudo">{l.length === 1 ? "1 cargo" : `${l.length} cargos`}</p>}
         <button type="button" className="botao" onClick={() => setForm("novo")}>Novo concurso</button>

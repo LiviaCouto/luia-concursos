@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { App as Contexto } from "./ui.jsx";
 import { conectar, gravar, mudarCfg, useDados } from "./store.js";
 import { comLogin, sair as sairDaConta, useSessao } from "./nuvem.js";
+import { central, useAvisos } from "./avisos.js";
 import { biblioteca, concursos, configuracao, filaRevisao, hoje } from "./lib.js";
 import { Cabecalho, Lateral, MenuCelular, TrocarConcurso } from "./casca/Menu.jsx";
 import { Cronometro, RegistrarEstudo, guardarCronometro, lerCronometro } from "./casca/Registrar.jsx";
@@ -14,18 +15,19 @@ import Revisoes from "./abas/Revisoes.jsx";
 import Historico from "./abas/Historico.jsx";
 import Desempenho from "./abas/Desempenho.jsx";
 import Datas from "./abas/Datas.jsx";
+import Avisos from "./abas/Avisos.jsx";
 import Radar from "./abas/Radar.jsx";
 import Preferencias from "./abas/Ajustes.jsx";
 
 const GRUPOS = [
   [["hoje", "Hoje", Hoje], ["dashboard", "Dashboard", Dashboard]],
   [["conteudo", "Conteúdo", Conteudo], ["planejamento", "Planejamento", Planejamento], ["revisoes", "Revisões", Revisoes], ["historico", "Histórico", Historico], ["desempenho", "Desempenho", Desempenho], ["datas", "Datas", Datas]],
-  [["radar", "Radar", Radar], ["ajustes", "Preferências", Preferencias]],
+  [["avisos", "Avisos", Avisos], ["radar", "Radar", Radar], ["ajustes", "Preferências", Preferencias]],
 ];
-const ABAS = GRUPOS.flat(), GERAIS = ["dashboard", "radar", "ajustes"];
+const ABAS = GRUPOS.flat(), GERAIS = ["dashboard", "avisos", "radar", "ajustes"];
 const TEXTOS = {
   hoje: "Seu dia de estudo em um só lugar", conteudo: "Tópicos do edital e o que já foi estudado", planejamento: "Quanto e o que estudar em cada dia", revisoes: "Cada estudo volta na hora certa",
-  historico: "Tudo o que você já registrou", desempenho: "Acompanhe sua evolução nos estudos", datas: "Prazos e etapas do concurso", dashboard: "Todos os seus concursos lado a lado", radar: "Dados, prazos e editais de cada concurso", ajustes: "Seu nome, suas metas e seus dados",
+  historico: "Tudo o que você já registrou", desempenho: "Acompanhe sua evolução nos estudos", datas: "Prazos e etapas do concurso", dashboard: "Todos os seus concursos lado a lado", avisos: "Editais novos e mudanças de data", radar: "Seus concursos e mestrados", ajustes: "Seu nome, suas metas e seus dados",
 };
 const abaDoLink = () => { const h = location.hash.slice(1); return ABAS.some((a) => a[0] === h) ? h : "hoje"; };
 
@@ -47,7 +49,8 @@ function Painel() {
   useEffect(() => { const i = setInterval(() => setDia(hoje()), 60000); return () => clearInterval(i); }, []);
 
   const bib = useMemo(() => biblioteca(items), [items]);
-  const todos = useMemo(() => concursos(items, bib), [items, bib, dia]);
+  const chegou = useAvisos(), avisos = useMemo(() => central(items, concursos(items, bib), chegou.avisos), [items, bib, dia, chegou]);
+  const todos = avisos.todos;
   const cf = configuracao(items), ativos = todos.filter((c) => !c.arq);
   const cargo = (!trocou && ativos.find((c) => c.id === cf.inicial)) || ativos.find((c) => c.id === cf.sel) || ativos[0] || null;
   const revisar = cargo ? filaRevisao(items, cargo).hoje.length : 0;
@@ -62,7 +65,7 @@ function Painel() {
   const [, nome, Tela] = ABAS.find((a) => a[0] === aba);
 
   return (
-    <Contexto.Provider value={{ items, estado, bib, todos, ativos, cargo, cf, aba, pedido, revisar, cron, setCron, avisar, ir, trocar, marcar, setTroca, abrirRegistro, sair }}>
+    <Contexto.Provider value={{ items, estado, bib, todos, ativos, cargo, cf, aba, pedido, revisar, avisos, cron, setCron, avisar, ir, trocar, marcar, setTroca, abrirRegistro, sair }}>
       <Lateral grupos={GRUPOS} />
       <MenuCelular grupos={GRUPOS} />
       <main>

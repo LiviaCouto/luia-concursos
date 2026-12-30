@@ -146,6 +146,13 @@ main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 32px 60px; 
 .comparar .barras { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0; }
 .urgente { color: var(--terra); }
 
+/* ---------- avisos ---------- */
+.cartao > header:has(> .ficha) > div { flex: 1; }
+.selo.terra { background: var(--terra-clara); color: var(--brand-accent-strong); }
+.selos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.novidade { background: var(--terra-clara); color: var(--brand-accent-strong); font-weight: 600; }
+.novidade span { flex: 1; }
+
 /* ---------- caderno de questões ---------- */
 .caderno-linha { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px auto; gap: 10px; align-items: end; margin: 14px 0; }
 #caderno .caderno-fim { margin: 16px 0 10px; }
@@ -404,6 +411,7 @@ th:first-child, td:first-child { text-align: left; white-space: normal; min-widt
   .filtros { grid-template-columns: 1fr 1fr; }
   .filtros > :last-child { grid-column: 1 / -1; }
   .comparar { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .topo-lista { flex-wrap: wrap; }
   .caderno-linha { grid-template-columns: 1fr 1fr auto; padding-bottom: 14px; border-bottom: 1px solid var(--linha); }
   .caderno-linha > :first-child { grid-column: 1 / -1; }
   .cartao { margin-bottom: 12px; }

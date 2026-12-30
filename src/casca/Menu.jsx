@@ -22,11 +22,11 @@ function Atual() {
   );
 }
 function Itens({ grupos, aoIr }) {
-  const { aba, ir, revisar } = useApp();
+  const { aba, ir, revisar, avisos } = useApp(), conta = { revisoes: revisar, avisos: avisos.novos.length + avisos.mudancas.length };
   return grupos.map((g, i) => (
     <div className="grupo" key={i}>{g.map(([id, nome]) => (
       <button key={id} type="button" title={nome} aria-current={aba === id ? "page" : undefined} onClick={() => { aoIr?.(); ir(id); }}>
-        <Icone nome={id} /><span>{nome}</span>{id === "revisoes" && revisar > 0 && <i>{revisar}</i>}
+        <Icone nome={id} /><span>{nome}</span>{conta[id] > 0 && <i>{conta[id]}</i>}
       </button>))}
     </div>
   ));
