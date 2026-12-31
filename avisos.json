@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-30",
+  "atualizado_em": "2026-12-31",
   "avisos": [
     {
       "id": "concurso-jurema-pe",
@@ -133,10 +133,10 @@
       "cidade": "Afonso Bezerra/RN",
       "inicio_inscricao": "2026-12-21",
       "prazo_inscricao": "2027-01-21",
-      "data_prova": "2027-01-31",
+      "data_prova": "2027-02-21",
       "fonte_oficial": "https://funvapi.com.br/index.php/2026/12/16/camara-municipal-de-afonso-bezerra-rn/",
-      "resumo": "Prova prevista das 8h às 12h. O prazo de inscrição vem do PCI Concursos, confirme no cronograma do edital (Anexo VIII).",
-      "data_aviso": "2026-12-30",
+      "resumo": "A prova mudou de 31/01 para 21/02/2027, das 8h às 12h, no edital republicado que está na página da banca. O prazo de inscrição (21/01) vem do PCI Concursos e é anterior a essa versão, confirme no cronograma do edital (Anexo IX).",
+      "data_aviso": "2026-12-31",
       "situacao": "edital publicado"
     },
     {
@@ -430,16 +430,16 @@
       "vagas": "1 vaga + 49 CR em cada cargo (40h)",
       "salario": "R$ 9.350,00",
       "taxa": "R$ 70",
-      "requisitos": "Graduação na área de Computação, TI, Redes ou afim, conforme o cargo. Não foi possível confirmar se aceita tecnólogo: veja o Anexo II do edital.",
+      "requisitos": "Infraestrutura e Rede: graduação em Redes, Computação, Engenharia, Análise e Desenvolvimento de Sistemas (Curso Superior de Tecnologia) ou áreas correlatas, segundo a retificação de 22/12/2026. Sistemas e Suporte: graduação na área, não foi possível confirmar se aceitam tecnólogo, veja o Anexo II do edital.",
       "banca": "Instituto Quadrix",
       "cidade": "Brasília/DF",
       "inicio_inscricao": "2026-12-02",
       "prazo_inscricao": "2027-01-11",
       "data_prova": "2027-03-07",
       "fonte_oficial": "https://quadrix.org.br/informacoes/3077/",
-      "resumo": "Regime CLT. Pagamento até 12/01/2027. Prova objetiva e discursiva no Distrito Federal: Suporte de manhã, Sistemas e Infraestrutura à tarde. A data da prova e os requisitos vêm de site de notícias, confirme no edital retificado em 23/12/2026.",
+      "resumo": "Regime CLT. Pagamento até 12/01/2027. Prova objetiva e discursiva em 07/03/2027, no Distrito Federal: Suporte de manhã, Sistemas e Infraestrutura à tarde. Locais e horários saem em 02/03/2027.",
       "situacao": "edital publicado",
-      "data_aviso": "2026-12-30"
+      "data_aviso": "2026-12-31"
     },
     {
       "id": "concurso-pge-ba-analista",
@@ -617,6 +617,27 @@
       "fonte_oficial": "https://aprendamais.mec.gov.br/course/info.php?id=3366",
       "resumo": "A turma 2026B precisa ser concluída até 31/01/2027. A página não informa um prazo de inscrição separado. A mesma plataforma tem Banco de Dados, ITIL e PMBOK, com a mesma data final.",
       "data_aviso": "2026-12-30"
+    },
+    {
+      "id": "mestrado-uesb-ppglin-2027",
+      "tipo": "mestrado",
+      "titulo": "PPGLin/UESB — Mestrado em Linguística 2027",
+      "instituicao": "Universidade Estadual do Sudoeste da Bahia (UESB)",
+      "programa": "Mestrado em Linguística (PPGLin)",
+      "area": "Linguística",
+      "linha_de_pesquisa": "A inscrição é ligada a um dos projetos com vaga, listados no Anexo III do edital.",
+      "modalidade": "Acadêmico",
+      "cidade": "Vitória da Conquista/BA",
+      "formato_das_aulas": "Presencial",
+      "vagas": "21 (50% ampla concorrência, 30% pessoas negras, 20% professores da Educação Básica), mais até 5 adicionais",
+      "requisitos": "Graduação reconhecida pelo MEC.",
+      "etapas_selecao": "Análise de currículo e histórico, avaliação do plano de pesquisa e entrevista em 18 e 19/02/2027. Resultado em 23/02/2027.",
+      "inicio_inscricao": "2027-01-04",
+      "prazo_inscricao": "2027-01-31",
+      "situacao": "edital publicado, inscrições a partir de 04/01/2027",
+      "data_aviso": "2026-12-31",
+      "fonte_oficial": "https://ppgl.in/edital-no-361-2026-do-processo-seletivo-2027-para-mestrado-e-doutorado-em-linguistica/",
+      "resumo": "Inscrição só por e-mail, com plano de pesquisa e currículo comprovado dos últimos 5 anos. Início em abril de 2027. A página não menciona taxa de inscrição."
     }
   ]
 }
