@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-31",
+  "atualizado_em": "2027-01-01",
   "avisos": [
     {
       "id": "concurso-jurema-pe",
@@ -131,12 +131,12 @@
       "requisitos": "Nível superior em Ciência da Computação, Engenharia de Computação, Engenharia de Software, Ciência de Dados, Engenharia de Dados, Sistemas de Informação ou Análise e Desenvolvimento de Sistemas.",
       "banca": "FUNVAPI",
       "cidade": "Afonso Bezerra/RN",
-      "inicio_inscricao": "2026-12-21",
-      "prazo_inscricao": "2027-01-21",
+      "inicio_inscricao": "2027-01-04",
+      "prazo_inscricao": "2027-02-04",
       "data_prova": "2027-02-21",
       "fonte_oficial": "https://funvapi.com.br/index.php/2026/12/16/camara-municipal-de-afonso-bezerra-rn/",
-      "resumo": "A prova mudou de 31/01 para 21/02/2027, das 8h às 12h, no edital republicado que está na página da banca. O prazo de inscrição (21/01) vem do PCI Concursos e é anterior a essa versão, confirme no cronograma do edital (Anexo IX).",
-      "data_aviso": "2026-12-31",
+      "resumo": "O edital republicado em 30/12/2026 mudou as inscrições para 04/01 a 04/02/2027, com pagamento até 11/02, segundo o PCI Concursos. Pedido de isenção em 04 e 05/01. Prova prevista para 21/02/2027, das 8h às 12h. Confirme o prazo no cronograma do edital (Anexo IX).",
+      "data_aviso": "2027-01-01",
       "situacao": "edital publicado"
     },
     {
@@ -638,6 +638,27 @@
       "data_aviso": "2026-12-31",
       "fonte_oficial": "https://ppgl.in/edital-no-361-2026-do-processo-seletivo-2027-para-mestrado-e-doutorado-em-linguistica/",
       "resumo": "Inscrição só por e-mail, com plano de pesquisa e currículo comprovado dos últimos 5 anos. Início em abril de 2027. A página não menciona taxa de inscrição."
+    },
+    {
+      "id": "concurso-mucambo-ce",
+      "tipo": "concurso",
+      "titulo": "Mucambo/CE",
+      "concurso": "Mucambo/CE",
+      "cargo": "Professor de Educação Básica II, Língua Portuguesa",
+      "area": "Educação",
+      "vagas": "7 vagas + 4 CR (20h)",
+      "salario": "R$ 2.565,31",
+      "taxa": "R$ 130",
+      "requisitos": "Licenciatura plena em Letras com habilitação em Língua Portuguesa, ou licenciatura plena em curso de formação de professores na área.",
+      "banca": "Instituto Consulpam",
+      "cidade": "Mucambo/CE",
+      "inicio_inscricao": "2026-12-07",
+      "prazo_inscricao": "2027-01-18",
+      "data_prova": "2027-02-21",
+      "situacao": "edital publicado",
+      "fonte_oficial": "https://www.consulpam.com.br/index.php?menu=concursos&acao=ver&id=900",
+      "resumo": "Inscrições reabertas em 30/12/2026. Prova objetiva, discursiva e títulos. A data da prova vem de site de notícias, de antes da reabertura, confirme no cronograma retificado. Locais saem em 18/02/2027.",
+      "data_aviso": "2027-01-01"
     }
   ]
 }
