@@ -75,8 +75,7 @@ const LP = "0-14";
 
 const LISTA = [
   { ...anpd, id: "anpd3", cargo: "Especialista em Regulação, Qualquer Formação", curto: "Qualquer Formação", area: "Qualquer formação", vagas: "10 vagas, até 62 aprovados",
-    materias: [...ANPD_BASICOS, m("riscos", "0-13"), m("metod", "0-19"), m("ppd", "0-10"), m("gestao", "0-20"), m("const", "0-5", null, "edital", "Direito Constitucional e Administrativo")],
-    rotina: [["port"], ["dados"], ["gestao"], ["adm", "const"], ["riscos", "ppd"], ["reg", "etica"], ["metod"]] },
+    materias: [...ANPD_BASICOS, m("riscos", "0-13"), m("metod", "0-19"), m("ppd", "0-10"), m("gestao", "0-20"), m("const", "0-5", null, "edital", "Direito Constitucional e Administrativo")] },
   { ...anpd, id: "anpd1", cargo: "Especialista em Regulação, Dados e Regulação", curto: "Dados e Regulação", area: "TI", vagas: "10 vagas, até 66 aprovados",
     materias: [...ANPD_BASICOS, m("estat", "0-12", null, "edital", "Estatística, programação e análise de dados"), m("ia", "1-3,5-7,10-15", null, "edital", "Aprendizado de máquina e IA"), m("cdados", "0-9,bd:0-2,bd:4,bd:6-9", null, "edital", "Ciência de dados"), m("econ", "0-7"), m("regu", "0-5,reg:5-8,reg:11-12", null, "edital", "Regulação (específicos)")] },
   { ...bc, id: "bcdados", cargo: "Auditor, Inteligência de Dados", curto: "Auditor, Dados", area: "TI", vagas: "38 vagas", salario: "R$ 20.000,00",

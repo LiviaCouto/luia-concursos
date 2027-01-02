@@ -157,6 +157,11 @@ main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 32px 60px; 
 .roteiro { flex: 1 1 100% !important; list-style: none; margin: 2px 0 4px 42px; padding: 12px 14px; border-radius: 10px; background: var(--surface-soft); display: grid; gap: 7px; }
 .roteiro li { display: flex; gap: 10px; font-size: 15px; }
 .roteiro b { flex: none; width: 54px; font: 600 14px/1.6 var(--apoio); color: var(--brand-accent-strong); }
+.modo-uso { margin: -6px 0 16px; font-size: 15px; color: var(--mudo); }
+.modo-uso b { color: var(--texto); }
+.semana-plano em small { display: block; font: 600 13px/1.5 var(--corpo); color: var(--state-success); }
+.semana-plano em.esp { background: var(--terra-clara); }
+.semana-plano em.esp small { color: var(--brand-accent-strong); }
 .fases { list-style: none; margin: 14px 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .fases li { border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; }
 .fases .agora { border: 2px solid var(--terra); background: var(--terra-clara); }

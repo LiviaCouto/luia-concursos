@@ -4,6 +4,7 @@ import { conectar, gravar, mudarCfg, useDados } from "./store.js";
 import { comLogin, sair as sairDaConta, useSessao } from "./nuvem.js";
 import { de, fecharTela, irPara, pedir, useVoltar } from "./rota.js";
 import { central, useAvisos } from "./avisos.js";
+import { useVersaoNova } from "./versao.js";
 import { biblioteca, concursos, configuracao, filaRevisao, hoje, noSeletor } from "./lib.js";
 import { Cabecalho, Lateral, MenuCelular, TrocarConcurso } from "./casca/Menu.jsx";
 import { Cronometro, RegistrarEstudo, guardarCronometro, lerCronometro } from "./casca/Registrar.jsx";
@@ -43,7 +44,7 @@ function Painel() {
   const { items, estado } = useDados();
   const [aba, setAba] = useState(abaDoLink), [pedido, setPedido] = useState(null), [aviso, setAviso] = useState(""), [dia, setDia] = useState(hoje);
   const [troca, setTroca] = useState(false), [trocou, setTrocou] = useState(false), [registro, setRegistro] = useState(null), [cron, mudarCron] = useState(lerCronometro);
-  const t = useRef();
+  const t = useRef(), nova = useVersaoNova();
   useEffect(() => { conectar(); }, []);
   const [antes, setAntes] = useState(de);
   useVoltar(() => { const v = abaDoLink(); if (v !== aba) setPedido(null); setAba(v); setAntes(de()); });
@@ -76,6 +77,7 @@ function Painel() {
       <MenuCelular grupos={GRUPOS} />
       <main>
         <Cabecalho titulo={aba === "hoje" && cf.nome ? `Olá, ${cf.nome.split(" ")[0]}` : nome} texto={TEXTOS[aba]} />
+        {nova && <div className="faixa-alerta novidade"><span>O site tem uma versão nova. Salve o que estiver aberto e atualize. O cronômetro continua contando.</span><button type="button" className="botao claro" onClick={() => location.reload()}>Atualizar</button></div>}
         {cargo || GERAIS.includes(aba) ? <Tela key={GERAIS.includes(aba) ? aba + (pedido || "") : `${aba}-${cargo?.id}`} /> : <p className="vazio">Todos os concursos estão arquivados. Abra o Radar para trazer um de volta.</p>}
       </main>
       <Cronometro />

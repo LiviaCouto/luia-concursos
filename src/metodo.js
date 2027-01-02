@@ -2,9 +2,9 @@
 import { aproveitamento, dif, ehData, hoje, itens, lista, pertence, porTopico, soma } from "./lib.js";
 
 // O dia de 2h: 10 min de revisão, 3 blocos de 35 e 5 de fechamento. Outros tempos seguem a mesma proporção.
-export function dividirDia(min, bloco = 0) {
+export function dividirDia(min, bloco = 0, qtd = 0) {
   const rev = min >= 75 ? Math.round(min / 60) * 5 : 5, fim = 5, livre = Math.max(10, min - rev - fim);
-  const k = bloco ? Math.max(2, Math.round(livre / bloco)) : min < 75 ? 2 : Math.max(3, Math.round(livre / 40));
+  const k = qtd || (bloco ? Math.max(2, Math.round(livre / bloco)) : min < 75 ? 2 : Math.max(3, Math.round(livre / 40)));
   const m = Math.max(5, Math.floor(livre / k / 5) * 5);
   return { rev: Math.max(5, min - fim - m * k), fim, k, m };
 }
