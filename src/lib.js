@@ -42,8 +42,8 @@ export function configuracao(items) {
   const c = items.cfg || {};
   // Em 01/01/2027 o tempo passou a 2h por dia. Tempos salvos antes disso ("dv" menor que 2) viram 2h e as folgas continuam.
   const dias = Array.isArray(c.dias) && c.dias.length === 7 ? (c.dv >= 2 ? c.dias : c.dias.map((d) => (d ? 120 : 0))) : Array(7).fill(120);
-  // "modo", "bloco", "dif" e "frase" são de versões anteriores. Ficam guardados em cfg, sem uso.
-  return { maxRev: c.maxRev || 8, dias, iph: c.iph || 20, ini: c.ini || INICIO, sel: c.sel || "anpd3", nome: c.nome || "", inicial: c.inicial || "", minimo: c.minimo ?? 60 };
+  // "modo", "bloco" e "dif" são de versões anteriores. Ficam guardados em cfg, sem uso.
+  return { maxRev: c.maxRev || 8, dias, iph: c.iph || 20, ini: c.ini || INICIO, sel: c.sel || "anpd3", nome: c.nome || "", inicial: c.inicial || "", minimo: c.minimo ?? 60, frase: c.frase !== false };
 }
 // Minutos no formato de horas: 90 vira "1h30". Nos dados, o tempo continua em minutos.
 export function hm(min) {

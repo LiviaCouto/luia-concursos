@@ -5,6 +5,7 @@ import { diaDeHoje, extraHoje, marcadas, marcarLinha, marcarTopico, trocarHoje }
 import { subtopicosDe } from "../data/subtopicos.js";
 import { Cartao, EscolherMateria, Linhas, Onde, Parte, Vazio, useApp } from "../ui.jsx";
 import { CartaoCronometro } from "../casca/Registrar.jsx";
+import Numeros from "./Numeros.jsx";
 
 export default function Hoje() {
   const { items, cargo: c, ir, pedido, limparPedido, abrirRegistro, cron, avisar } = useApp();
@@ -29,6 +30,7 @@ export default function Hoje() {
         </section>)}</div>}
       </>}
       <Pendentes />
+      <Numeros />
       {troca && <EscolherMateria titulo="Trocar só hoje" mats={livres} fechar={() => setTroca("")} escolher={(id) => { gravar(trocarHoje(items, c, troca, id)); setTroca(""); avisar("Trocado só hoje"); }} />}
       {pedido === "outra" && <EscolherMateria titulo="Estudar outra matéria" mats={livres} fechar={limparPedido} escolher={(id) => { gravar(extraHoje(items, c, id, true)); limparPedido(); avisar("Matéria incluída em hoje"); }} />}
     </>

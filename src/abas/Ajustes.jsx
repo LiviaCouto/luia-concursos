@@ -5,8 +5,8 @@ import { Campo, Cartao, useApp } from "../ui.jsx";
 
 export default function Preferencias() {
   const { cf, ativos, estado, avisar, sair } = useApp();
-  const [f, setF] = useState({ nome: cf.nome, inicial: cf.inicial, minimo: String(cf.minimo), maxRev: String(cf.maxRev) }), set = (o) => setF((x) => ({ ...x, ...o }));
-  const salvar = (e) => { e.preventDefault(); mudarCfg({ nome: f.nome.trim().slice(0, 60), inicial: f.inicial, minimo: Math.min(100, Math.round(num(f.minimo))), maxRev: Math.min(100, Math.round(num(f.maxRev))) || 8 }); avisar("Preferências salvas"); };
+  const [f, setF] = useState({ nome: cf.nome, inicial: cf.inicial, minimo: String(cf.minimo), maxRev: String(cf.maxRev), frase: cf.frase }), set = (o) => setF((x) => ({ ...x, ...o }));
+  const salvar = (e) => { e.preventDefault(); mudarCfg({ nome: f.nome.trim().slice(0, 60), inicial: f.inicial, minimo: Math.min(100, Math.round(num(f.minimo))), maxRev: Math.min(100, Math.round(num(f.maxRev))) || 8, frase: f.frase }); avisar("Preferências salvas"); };
   const baixar = async () => { try { await exportar(`estudos-${hoje()}.json`); } catch (e) { if (e?.code !== "declined") avisar("Não consegui baixar agora"); } };
   const restaurar = async (e) => {
     const arq = e.target.files[0]; e.target.value = "";
@@ -21,6 +21,7 @@ export default function Preferencias() {
           <Campo nome="Concurso que abre primeiro"><select value={ativos.some((c) => c.id === f.inicial) ? f.inicial : ""} onChange={(e) => set({ inicial: e.target.value })}><option value="">O último que usei</option>{ativos.map((c) => <option key={c.id} value={c.id}>{c.orgao}, {nomeCurto(c)}</option>)}</select></Campo>
           <Campo nome="Avisar quando uma matéria ficar abaixo de (%)"><input type="number" min="0" max="100" inputMode="numeric" value={f.minimo} onChange={(e) => set({ minimo: e.target.value })} /></Campo>
           <Campo nome="Máximo de revisões por dia"><input type="number" min="1" max="100" inputMode="numeric" value={f.maxRev} onChange={(e) => set({ maxRev: e.target.value })} /></Campo>
+          <label className="marca largo"><input type="checkbox" checked={f.frase} onChange={(e) => set({ frase: e.target.checked })} />Mostrar a frase do dia em Hoje</label>
           <button className="botao">Salvar preferências</button>
         </form>
       </Cartao>

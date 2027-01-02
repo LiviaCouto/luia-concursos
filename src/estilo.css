@@ -247,6 +247,9 @@ summary { cursor: pointer; }
 .prova-ind h2 { color: #fff; font: 600 16px/1.4 var(--titulo); padding: 0; }
 .prova-ind .valor { font-size: 38px; line-height: 1.1; }
 .prova-ind .valor small { display: inline; font: 400 16px var(--corpo); color: #fff; }
+.faixa { display: grid; gap: 16px; }
+.faixa.com-frase { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+.frase { display: grid; place-items: center; margin: 0 0 16px; padding: 20px; border-radius: 14px; background: var(--salvia); color: #fff; font: 600 17px/1.45 var(--titulo); text-align: center; text-wrap: balance; }
 .resumo { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 0 16px; }
 .resumo .cartao { position: relative; display: flex; flex-direction: column; min-height: 164px; }
 .resumo .r-rosca { grid-row: span 2; }
@@ -284,10 +287,21 @@ summary { cursor: pointer; }
 .coluna:first-child:hover::after, .coluna:nth-child(2):hover::after { left: 0; transform: none; }
 .coluna:last-child:hover::after, .coluna:nth-last-child(2):hover::after { left: auto; right: 0; transform: none; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.painel { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
 .total { font: 600 15px/1.6 var(--apoio); font-variant-numeric: tabular-nums; }
+.constancia { display: grid; grid-template-columns: repeat(30, 1fr); gap: 5px; }
+.constancia i { height: 26px; border-radius: 5px; }
+:is(.constancia, .legenda) .sim { background: var(--salvia); }
+:is(.constancia, .legenda) .nao { background: var(--terra-clara); border: 1px solid #dfb9a8; }
+:is(.constancia, .legenda) :is(.folga, .antes) { background: var(--surface-soft); }
+.constancia .hoje { border: 2px dashed var(--salvia); }
 .legenda { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--mudo); margin-top: 10px; }
 .legenda i { width: 13px; height: 13px; border-radius: 4px; }
 .legenda i:not(:first-child) { margin-left: 10px; }
+.materias td small { display: block; color: var(--mudo); }
+.mini { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.mini .trilho { width: 88px; flex: none; }
+.materias tr:last-child td { border: 0; }
 .semana-plano { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
 .semana-plano button { display: flex; flex-direction: column; align-items: stretch; gap: 5px; border: 1px solid var(--linha); border-radius: 12px; background: var(--papel); padding: 11px 9px; text-align: left; min-height: 132px; }
 .semana-plano b { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; }
@@ -409,6 +423,8 @@ th:first-child, td:first-child { text-align: left; white-space: normal; min-widt
   .lateral-topo img { width: 158px; }
   .curta .lateral-topo img { width: 42px; }
   .indicadores, .resumo { grid-template-columns: 1fr 1fr; }
+  .painel, .faixa.com-frase { grid-template-columns: minmax(0, 1fr); }
+  .faixa { gap: 0; }
   }
 @media (max-width: 820px) {
   html { scroll-padding-top: 90px; }
@@ -449,10 +465,16 @@ th:first-child, td:first-child { text-align: left; white-space: normal; min-widt
   .prova-ind, .indicador:last-child { grid-column: 1 / -1; }
   .indicador:last-child h2 { min-height: 0; }
   .mini-seg { width: max-content; }
-  .mini-seg button { padding-inline: 14px; }
+  .mini-seg button { flex: none; padding-inline: 10px; }
   .prova-ind h2 { min-height: 0; }
   .indicador .valor { font-size: 25px; }
   .indicador > .ficha { top: 10px; right: 10px; width: 34px; height: 34px; }
+  .faixa, .faixa.com-frase { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .frase { margin-bottom: 12px; font-size: 16px; }
+  .constancia { grid-template-columns: repeat(15, 1fr); }
+  .materias :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
+  .mini .trilho { width: 54px; }
+  .painel { grid-template-columns: minmax(0, 1fr); }
   .resumo { grid-template-columns: 1fr 1fr; gap: 0 10px; }
   .resumo .r-rosca { grid-column: 1 / -1; }
   .resumo .cartao:not(.r-rosca) { padding: 14px; }
