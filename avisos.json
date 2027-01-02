@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2027-01-01",
+  "atualizado_em": "2027-01-02",
   "avisos": [
     {
       "id": "concurso-jurema-pe",
@@ -596,6 +596,80 @@
       "data_prova": "2027-02-28",
       "fonte_oficial": "https://www.fundacaocefetbahia.org.br/amargosa/2026/amargosa.asp",
       "resumo": "Cargo efetivo. Isenção em 11 e 12/01/2027 e pagamento até 11/02. Prova pela manhã. A banca confirma o Edital 001/2026; vagas, salário e datas vêm de sites de notícias, confirme no edital."
+    },
+    {
+      "tipo": "concurso",
+      "situacao": "edital publicado",
+      "data_aviso": "2027-01-02",
+      "id": "concurso-dpdf-analista-ti",
+      "titulo": "Defensoria Pública do DF: Analista, Informática",
+      "concurso": "Defensoria Pública do Distrito Federal (DPDF)",
+      "cargo": "Analista de Apoio à Assistência Judiciária, Informática (Banco de Dados, Desenvolvimento de Sistemas ou Redes)",
+      "area": "TI",
+      "vagas": "1 imediata + 50 CR em cada especialidade",
+      "salario": "R$ 11.514,95 + auxílio-alimentação de R$ 1.701,41",
+      "taxa": "R$ 110",
+      "requisitos": "Graduação em Tecnologia da Informação, ou graduação em qualquer área com especialização em Tecnologia da Informação. Os trechos lidos do edital não falam de tecnólogo.",
+      "banca": "Instituto ACCESS",
+      "cidade": "Distrito Federal",
+      "inicio_inscricao": "2026-12-03",
+      "prazo_inscricao": "2027-01-07",
+      "data_prova": "2027-02-21",
+      "fonte_oficial": "https://concursos.access.org.br/",
+      "resumo": "35h por semana. Pagamento até 08/01/2027. Objetiva de manhã e discursiva à tarde, no mesmo dia. Cargo, salário, taxa e prova lidos em cópia do edital. O prazo de inscrição vem de sites de notícias, confirme no site da banca."
+    },
+    {
+      "tipo": "mestrado",
+      "situacao": "inscrições a partir de 04/01/2027",
+      "data_aviso": "2027-01-02",
+      "id": "mestrado-ufba-pgcomp-aluno-especial-2027-1",
+      "titulo": "PGCOMP/UFBA: aluno especial do Mestrado em Ciência da Computação 2027.1",
+      "instituicao": "UFBA",
+      "programa": "Mestrado em Ciência da Computação (PGCOMP), aluno especial",
+      "area": "Ciência da Computação",
+      "vagas": "70",
+      "inicio_inscricao": "2027-01-04",
+      "prazo_inscricao": "2027-01-15",
+      "fonte_oficial": "https://sigaa.ufba.br/sigaa/public/processo_seletivo/lista.jsf?aba=p-processo&nivel=S",
+      "resumo": "Aluno especial cursa disciplinas do mestrado, não é a vaga regular. Inscrição pelo SIGAA da UFBA. O edital de 2027.1 ainda não aparecia no site do programa: requisitos, taxa e formato das aulas a conferir."
+    },
+    {
+      "tipo": "curso",
+      "situacao": "inscrições abertas",
+      "data_aviso": "2027-01-02",
+      "id": "curso-ufsc-educaia",
+      "titulo": "UFSC: EducaIA, inteligência artificial para professores",
+      "instituicao": "UFSC",
+      "curso": "EducaIA, Formação Docente para o Uso de Inteligência Artificial",
+      "area": "Educação",
+      "modalidade": "online",
+      "carga_horaria": "30 horas",
+      "certificado": "Sim, emitido pela UFSC",
+      "inicio_aulas": "No ritmo de cada participante",
+      "requisitos": "Para professores de todos os níveis e estudantes de licenciatura.",
+      "inicio_inscricao": "2026-10-31",
+      "prazo_inscricao": "2027-02-01",
+      "taxa": "gratuito",
+      "fonte_oficial": "https://inscricoes.ufsc.br/activities/13688",
+      "resumo": "Curso online no Moodle sobre o uso de inteligência artificial em sala de aula."
+    },
+    {
+      "tipo": "curso",
+      "situacao": "inscrições abertas",
+      "data_aviso": "2027-01-02",
+      "id": "curso-dio-dxc-agentes-ia",
+      "titulo": "DIO e DXC: IA do Zero ao Primeiro Agente",
+      "instituicao": "DIO e DXC Technology",
+      "curso": "IA do Zero ao Primeiro Agente",
+      "area": "TI",
+      "modalidade": "online",
+      "carga_horaria": "34 horas, segundo site de notícias",
+      "certificado": "Sim, emitido pela DIO",
+      "vagas": "5 mil",
+      "requisitos": "Para iniciantes. Noções de lógica de programação e Python ajudam.",
+      "taxa": "gratuito",
+      "fonte_oficial": "https://www.dio.me/bootcamp/dxc-ia-do-zero-ao-primeiro-agente",
+      "resumo": "Módulos de IA, engenharia de prompt, modelos de linguagem e agentes, com projeto final em Python. A página oficial não mostra prazo. Um site de notícias diz que é preciso concluir até 10/01/2027, confirme antes de começar."
     }
   ]
 }
