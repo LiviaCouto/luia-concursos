@@ -17,6 +17,7 @@ export default function Hoje() {
   return (
     <>
       {(cron || pedido === "cron") && <CartaoCronometro sugestao={p.mats.find((m) => !m.feito.m) || p.mats[0]} fechar={limparPedido} />}
+      <Numeros>
       {p.acabou ? <Cartao><Vazio>A prova já passou.</Vazio></Cartao> : <>
         {p.folga && !p.mats.length && <Cartao><Vazio>Hoje é folga.</Vazio></Cartao>}
         {p.misto && <Misto c={c} />}
@@ -30,7 +31,7 @@ export default function Hoje() {
         </section>)}</div>}
       </>}
       <Pendentes />
-      <Numeros />
+      </Numeros>
       {troca && <EscolherMateria titulo="Trocar só hoje" mats={livres} fechar={() => setTroca("")} escolher={(id) => { gravar(trocarHoje(items, c, troca, id)); setTroca(""); avisar("Trocado só hoje"); }} />}
       {pedido === "outra" && <EscolherMateria titulo="Estudar outra matéria" mats={livres} fechar={limparPedido} escolher={(id) => { gravar(extraHoje(items, c, id, true)); limparPedido(); avisar("Matéria incluída em hoje"); }} />}
     </>

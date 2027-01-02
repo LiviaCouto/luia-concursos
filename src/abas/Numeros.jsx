@@ -6,8 +6,8 @@ import { FRASES } from "../data/frases.js";
 
 const parte = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
 
-// Painel de números do Hoje, abaixo das matérias e das revisões.
-export default function Numeros() {
+// Painel de números do Hoje. O que vem dentro (matérias do dia e revisões) fica entre os resumos e a tabela.
+export default function Numeros({ children }) {
   const { items, cf, cargo: c, ir } = useApp(), h = hoje(), r = resumo(items, c), n = r.dias, sem = semanaAtual(items, r.logs), cons = constancia(items);
   const feito = somaLogs(lista(items, "log").filter((l) => l.d === h).filter(pertence(c)));
   const datas = cronograma(c).filter((d) => d.ate >= h && !items[chaveData(c, d.id)]?.ok).slice(0, 4), nota = aproveitamento(r.total, false);
@@ -30,6 +30,8 @@ export default function Numeros() {
         </Cartao>
         {cf.frase && <blockquote className="frase">{FRASES[Math.abs(dif("2026-12-28", h)) % FRASES.length]}</blockquote>}
       </div>
+
+      {children}
 
       <div className="painel">
         <div>

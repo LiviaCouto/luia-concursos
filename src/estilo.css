@@ -465,7 +465,7 @@ th:first-child, td:first-child { text-align: left; white-space: normal; min-widt
   .prova-ind, .indicador:last-child { grid-column: 1 / -1; }
   .indicador:last-child h2 { min-height: 0; }
   .mini-seg { width: max-content; }
-  .mini-seg button { flex: none; padding-inline: 10px; }
+  .segmentos.mini-seg button { flex: none; padding-inline: 10px; }
   .prova-ind h2 { min-height: 0; }
   .indicador .valor { font-size: 25px; }
   .indicador > .ficha { top: 10px; right: 10px; width: 34px; height: 34px; }
