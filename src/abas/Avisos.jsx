@@ -21,7 +21,7 @@ export default function Avisos() {
 
 export const Fonte = ({ link }) => (link ? <a className="botao claro" href={link} target="_blank" rel="noopener noreferrer">Ver a fonte</a> : null);
 export function Dados({ a }) {
-  const h = hoje(), l = [["Vagas", a.vagas], ["Salário", a.salario], ["Inscrição", a.inscAte ? <>até {br(a.inscAte)} <em>{a.inscAte < h ? "encerrada" : a.inscDe > h ? `abre ${emDias(a.inscDe)}` : `termina ${emDias(a.inscAte)}`}</em></> : a.tipo === "concurso" ? "sem data" : ""], ["Prova", a.prova ? <>{br(a.prova)} <em>{a.prova < h ? "realizada" : emDias(a.prova)}</em></> : a.tipo === "concurso" ? "sem data" : ""],
+  const h = hoje(), l = [["Vagas", a.vagas], ["Salário", a.salario], ["Inscrição", a.inscAte && a.inscDe > h ? <>de {br(a.inscDe)} a {br(a.inscAte)} <em>abre {emDias(a.inscDe)}</em></> : a.inscAte ? <>até {br(a.inscAte)} <em>{a.inscAte < h ? "encerrada" : `termina ${emDias(a.inscAte)}`}</em></> : a.tipo === "concurso" ? "sem data" : ""], ["Prova", a.prova ? <>{br(a.prova)} <em>{a.prova < h ? "realizada" : emDias(a.prova)}</em></> : a.tipo === "concurso" ? "sem data" : ""],
     ["Taxa", a.taxa], ["Banca", a.banca], ["Formato", a.modalidade], ["Duração", a.carga], ["Início", a.inicio], ["Certificado", a.certificado], ["Cidade", a.cidade], ["Aulas", a.formato], ["Pesquisa", a.linha], ["Requisito", a.requisitos], ["Seleção", a.etapas], ["Bolsa", a.bolsa]];
   return <dl>{l.filter((x) => x[1]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 }

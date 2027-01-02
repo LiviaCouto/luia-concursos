@@ -75,7 +75,9 @@ export function concursos(items, bib) {
   }
   for (const d of lista(items, "conc")) {
     const id = d.id.slice(5);
-    mapa.set(id, { ...(mapa.get(id) || { grupo: id }), ...d, id });
+    const base = mapa.get(id) || { grupo: id };
+    // Vagas e salário que estavam vazios quando o concurso foi editado continuam vindo do app.
+    mapa.set(id, { ...base, ...d, vagas: d.vagas || base.vagas, salario: d.salario || base.salario, id });
   }
   return [...mapa.values()].map((c) => ({
     ...c,

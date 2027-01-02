@@ -50,7 +50,7 @@ function Cargo({ c, editar }) {
       <dl>
         {c.vagas && <div><dt>Vagas</dt><dd>{c.vagas}</dd></div>}
         {c.salario && <div><dt>Salário</dt><dd>{c.salario}</dd></div>}
-        <div><dt>Inscrição</dt><dd>{ehData(c.inscAte) ? <>até {br(c.inscAte)} <em>{fechou ? "encerrada" : ehData(c.inscDe) && c.inscDe > h ? `abre ${emDias(c.inscDe)}` : `termina ${emDias(c.inscAte)}`}</em></> : "sem data"}</dd></div>
+        <div><dt>Inscrição</dt><dd>{!ehData(c.inscAte) ? "sem data" : ehData(c.inscDe) && c.inscDe > h ? <>de {br(c.inscDe)} a {br(c.inscAte)} <em>abre {emDias(c.inscDe)}</em></> : <>até {br(c.inscAte)} <em>{fechou ? "encerrada" : `termina ${emDias(c.inscAte)}`}</em></>}</dd></div>
         <div><dt>Prova</dt><dd>{ehData(c.prova) ? <>{br(c.prova)} <em>{r.dias < 0 ? "realizada" : emDias(c.prova)}</em></> : "sem data"}</dd></div>
       </dl>
       {c.materias.length ? <Barras p={r.prog} /> : <p className="nota">Sem matérias. Toque em Editar para incluir.</p>}

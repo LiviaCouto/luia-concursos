@@ -31,7 +31,7 @@ const ANPD_DATAS = [
   { id: "disc", de: "2027-07-12", ate: "2027-07-12", t: "Resultado final das cotas e provisório da discursiva", d: "" },
 ];
 const anpd = {
-  grupo: "anpd", orgao: "ANPD", banca: "Cebraspe", status: "edital", saldo: true,
+  grupo: "anpd", orgao: "ANPD", banca: "Cebraspe", status: "edital", saldo: true, salario: "R$ 17.726,42",
   inscDe: "2026-12-28", inscAte: "2027-01-25", prova: "2027-04-18",
   inscTxt: "Das 10h de 28/12 às 18h de 25/1. Inclui o pedido de isenção da taxa.",
   provaTxt: "À tarde, com 5 horas de duração. Leve caneta preta de material transparente.",
@@ -77,7 +77,7 @@ export const CARGOS = [
   { ...anpd, id: "anpd3", cargo: "Especialista em Regulação, Qualquer Formação", curto: "Qualquer Formação", area: "Qualquer formação", vagas: "10 vagas, até 62 aprovados",
     materias: [...ANPD_BASICOS, m("riscos", "0-13"), m("metod", "0-19"), m("ppd", "0-10"), m("gestao", "0-20"), m("const", "0-5", null, "edital", "Direito Constitucional e Administrativo")],
     rotina: [["port"], ["dados"], ["gestao"], ["adm", "const"], ["riscos", "ppd"], ["reg", "etica"], ["metod"]] },
-  { ...anpd, id: "anpd1", cargo: "Especialista em Regulação, Dados e Regulação", curto: "Dados e Regulação", area: "TI", vagas: "",
+  { ...anpd, id: "anpd1", cargo: "Especialista em Regulação, Dados e Regulação", curto: "Dados e Regulação", area: "TI", vagas: "10 vagas, até 66 aprovados",
     materias: [...ANPD_BASICOS, m("estat", "0-12", null, "edital", "Estatística, programação e análise de dados"), m("ia", "1-3,5-7,10-15", null, "edital", "Aprendizado de máquina e IA"), m("cdados", "0-9,bd:0-2,bd:4,bd:6-9", null, "edital", "Ciência de dados"), m("econ", "0-7"), m("regu", "0-5,reg:5-8,reg:11-12", null, "edital", "Regulação (específicos)")] },
   { ...bc, id: "bcdados", cargo: "Auditor, Inteligência de Dados", curto: "Auditor, Dados", area: "TI", vagas: "38 vagas", salario: "R$ 20.000,00",
     provaTxt: "Objetiva das 8h às 13h e discursiva das 16h às 20h.", obs: "Matérias e pontos são do edital. Os tópicos foram montados para estudo, confira no Anexo I.",
@@ -113,7 +113,7 @@ export const CARGOS = [
   { ...prof, id: "itaitinga", grupo: "itait", orgao: "Itaitinga/CE", curto: "Português", banca: "IDIB", status: "edital", vagas: "20 vagas + 20 CR (40h) e 4 vagas (20h)", salario: "R$ 5.217,56 (40h)",
     inscDe: "2026-12-24", inscAte: "2027-01-25", prova: "2027-03-21", provaTxt: "20h de manhã e 40h à tarde.", link: "https://carreiraseducacao.com.br/noticias/concurso-itaitinga-ce-2026-edital-161-vagas-professor-idib/", obs: "Exige licenciatura na área. Os tópicos específicos ainda precisam ser conferidos no Anexo II.",
     datas: [], materias: [m("port", "0,2,5,8-12,20,23-24", 20), m("rlm", "0-6,8,14-17,19,24-27", 5), m("itait", "0-7", 5), m("pedag", "0-6", null, C), m("lp", LP, null, C)] },
-  { ...prof, id: "uniao", grupo: "uniao", orgao: "União/PI", curto: "Português", banca: "COPESE/UFPI", status: "edital", vagas: "5 vagas + CR", salario: "R$ 6.156,76",
+  { ...prof, id: "uniao", grupo: "uniao", arq: true, orgao: "União/PI", curto: "Português", banca: "COPESE/UFPI", status: "edital", vagas: "5 vagas + CR", salario: "R$ 6.156,76",
     inscDe: "2027-01-06", inscAte: "2027-01-30", prova: "2027-04-25", link: "https://s3.ufpi.br/copese/concursos/documentos/00_-_VERSAO_ATUAL_-_v32_-_Regulamento_Geral_SimPIAUI_-_23-12-2026.pdf", obs: "Exige licenciatura na área. Os tópicos precisam ser conferidos no Anexo IV do regulamento.",
     datas: [{ id: "loc", de: "2027-04-12", ate: "2027-04-12", t: "Convocação e locais de prova", d: "", acao: true }, { id: "gab", de: "2027-04-27", ate: "2027-04-29", t: "Gabarito preliminar e recursos", d: "Recursos em 28 e 29/4." }],
     materias: [m("port", "0-16", 10, C), m("pedag", "0-6", 10, C), m("lp", LP, 30, C)] },
