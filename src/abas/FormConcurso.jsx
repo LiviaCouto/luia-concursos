@@ -5,7 +5,7 @@ import { NOMES_PARTES } from "../data/cargos.js";
 import { useCamada } from "../rota.js";
 import { Campo, Cartao, SairSemSalvar, Selo, useApp } from "../ui.jsx";
 
-const VAZIO = { orgao: "", cargo: "", curto: "", area: "TI", status: "edital", banca: "", vagas: "", salario: "", inscDe: "", inscAte: "", prova: "", link: "", obs: "", saldo: false, datas: [], materias: [] };
+const VAZIO = { orgao: "", cargo: "", curto: "", area: "TI", status: "edital", banca: "", vagas: "", salario: "", inscDe: "", inscAte: "", prova: "", link: "", obs: "", saldo: false, disc: false, datas: [], materias: [] };
 
 export default function FormConcurso({ inicial, fechar }) {
   const { items, bib, trocar, avisar } = useApp();
@@ -92,6 +92,7 @@ export default function FormConcurso({ inicial, fechar }) {
           {texto("Nome curto no seletor", "curto", { ex: "Opcional" })}{texto("Link do edital", "link")}
           <Campo nome="Observações" largo><textarea value={f.obs || ""} maxLength={1000} onChange={(x) => set({ obs: x.target.value })} /></Campo>
           <label className="marca largo"><input type="checkbox" checked={!!f.saldo} onChange={(x) => set({ saldo: x.target.checked })} />Cada erro desconta um acerto (estilo Cebraspe)</label>
+          <label className="marca largo"><input type="checkbox" checked={!!f.disc} onChange={(x) => set({ disc: x.target.checked })} />Tem prova discursiva ou redação</label>
         </div>
       </Cartao>
       <Cartao titulo="Outras datas" texto="Isenção, pagamento, local de prova, resultado." acao={<button type="button" className="botao claro" onClick={() => set({ datas: [...f.datas, { id: "d" + novoId(), de: "", ate: "", t: "", d: "", acao: true }] })}>Incluir data</button>}>

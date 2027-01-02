@@ -142,4 +142,6 @@ const PARTES = {
   extremoz: partes("", { [ESP]: "pedag lp" }), itaitinga: partes("", { [ESP]: "pedag lp" }), uniao: partes("", { [ESP]: "lp" }),
 };
 export const NOMES_PARTES = [BAS, GER, COM, ESP];
-export const CARGOS = LISTA.map((c) => (PARTES[c.id] ? { ...c, materias: c.materias.map((e) => ({ ...e, parte: PARTES[c.id](e.id) })) } : c));
+// Provas com discursiva, para o dia misto incluir uma redação.
+const DISCURSIVA = "anpd3 anpd1 bcdados bcseg bctec rfb crcsup crcti extremoz".split(" ");
+export const CARGOS = LISTA.map((x) => ({ ...x, disc: DISCURSIVA.includes(x.id) })).map((c) => (PARTES[c.id] ? { ...c, materias: c.materias.map((e) => ({ ...e, parte: PARTES[c.id](e.id) })) } : c));

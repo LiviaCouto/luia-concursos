@@ -66,7 +66,7 @@ export function Pizza({ partes, ordem }) {
 // Uma coluna por semana, de segunda a domingo. A cor compara o dia com a meta dele.
 export function Calendario({ porDia, meta }) {
   const h = hoje(), seg = soma(h, -((diaSemana(h) + 6) % 7)), sems = Array.from({ length: 26 }, (_, i) => soma(seg, -7 * (25 - i)));
-  const nivel = (d) => { const m = porDia.get(d); if (m == null) return 0; const x = m / (meta[diaSemana(d)] || 90); return x >= 1.4 ? 4 : x >= 0.95 ? 3 : x >= 0.45 ? 2 : 1; };
+  const nivel = (d) => { const m = porDia.get(d); if (m == null) return 0; const x = m / (meta[diaSemana(d)] || 120); return x >= 1.4 ? 4 : x >= 0.95 ? 3 : x >= 0.45 ? 2 : 1; };
   const com = [...porDia.keys()].filter((d) => d >= sems[0]).length;
   return (
     <>

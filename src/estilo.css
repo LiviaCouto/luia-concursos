@@ -147,6 +147,27 @@ main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 32px 60px; 
 .parte small { font: 400 14px/1.2 var(--corpo); color: var(--mudo); }
 .materias td small { display: block; color: var(--mudo); }
 
+.passo > .n { flex: none !important; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--terra); color: #fff; font: 600 14px var(--apoio); }
+.passo.ok > .n { background: var(--salvia-escura); }
+.passo > span { flex: 1 !important; }
+.passo > .n ~ span { align-self: center; }
+.linha.passo { flex-wrap: wrap; }
+.passo > span { min-width: 0; flex-basis: 0 !important; }
+.ponta b { font: 600 16px/1.35 var(--apoio); }
+.roteiro { flex: 1 1 100% !important; list-style: none; margin: 2px 0 4px 42px; padding: 12px 14px; border-radius: 10px; background: var(--surface-soft); display: grid; gap: 7px; }
+.roteiro li { display: flex; gap: 10px; font-size: 15px; }
+.roteiro b { flex: none; width: 54px; font: 600 14px/1.6 var(--apoio); color: var(--brand-accent-strong); }
+.fases { list-style: none; margin: 14px 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fases li { border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; }
+.fases .agora { border: 2px solid var(--terra); background: var(--terra-clara); }
+.fases b { display: block; font: 600 16px/1.35 var(--apoio); }
+.fases small { display: block; margin: 2px 0 6px; }
+.fases span { font-size: 15px; }
+.dias-ciclo { list-style: none; margin: 8px 0 14px; padding: 0; }
+.dias-ciclo > li { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--linha); }
+.dias-ciclo > li > b { font: 600 16px/1.35 var(--apoio); padding-top: 11px; }
+.dias-ciclo > li > b small { display: block; font: 400 14px/1.4 var(--corpo); color: var(--mudo); }
+
 /* ---------- dashboard ---------- */
 .filtro-area { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .filtro-area button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--linha); border-radius: 22px; background: var(--papel); color: var(--texto); font: 500 14px/1.2 var(--apoio); }
@@ -517,4 +538,16 @@ th:first-child, td:first-child { text-align: left; white-space: normal; min-widt
 @media (max-width: 560px) {
   .linha:has(.onde) { flex-wrap: wrap; }
   .linha:has(.onde) > span:has(.onde) { flex: 1 1 100%; }
+}
+@media (max-width: 560px) {
+  .fases { grid-template-columns: 1fr; }
+  .item-misto > span { flex-basis: calc(100% - 42px) !important; }
+  .item-misto > .acoes { margin-left: 42px; }
+  .roteiro { margin-left: 0; }
+  .linha.passo { align-items: flex-start; }
+  .linha.passo:has(.n) > span:has(.onde) { flex: 1 1 calc(100% - 42px) !important; }
+  .linha.passo:has(.n) > .acoes { margin-left: 42px; }
+  .dias-ciclo > li { grid-template-columns: 1fr; gap: 0; }
+  .dias-ciclo > li > b { padding-top: 0; }
+  .dias-ciclo > li > b small { display: inline; margin-left: 8px; }
 }
