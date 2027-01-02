@@ -29,7 +29,7 @@ export default function Prazos({ area }) {
           {!inscs.length && <Vazio>Nenhuma inscrição pela frente.</Vazio>}
         </Cartao>
       </div>
-      <Cartao titulo="Tópicos que mais rendem" icone="alvo" tom="terra" texto="Ainda não estudados e cobrados em mais de um concurso. Aparecem até dois por matéria.">
+      <Cartao titulo="Tópicos que mais rendem" icone="alvo" tom="terra">
         {valem.map((t) => <div className="linha rende" key={t.k}><span><Onde nome={t.e.nome} />{bib.topicos.get(t.k).t}</span><Selo tom="ok">{t.cs.size} concursos</Selo>{!cron && <button type="button" className="botao claro" onClick={() => estudar(t)}>Estudar</button>}</div>)}
         {!valem.length && <Vazio>Nenhum tópico pendente em comum entre os seus concursos.</Vazio>}
       </Cartao>

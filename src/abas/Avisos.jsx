@@ -11,7 +11,7 @@ export default function Avisos() {
     <>
       <Segmentos valor={tipo} mudar={setTipo} opcoes={[["", "Todos"], ["concurso", "Concursos"], ["mestrado", "Mestrados"], ["curso", "Cursos"]]} />
       <FiltroArea valor={area} mudar={setArea} areas={[...avisos.novos, ...avisos.recusados].map(areaDe)} />
-      {mud.length > 0 && <Cartao titulo="Mudou no que você acompanha" icone="aviso" tom="terra" texto="Já atualizei o Radar, as Datas e a contagem.">{mud.map((a) => <Mudanca key={a.id} a={a} />)}</Cartao>}
+      {mud.length > 0 && <Cartao titulo="Mudou no que você acompanha" icone="aviso" tom="terra">{mud.map((a) => <Mudanca key={a.id} a={a} />)}</Cartao>}
       <div className="topo-lista"><h2>{ver === "novos" ? "Novidades" : "Não quero"}</h2>{(rec.length > 0 || ver !== "novos") && <button type="button" className="link" onClick={() => setVer(ver === "novos" ? "nao" : "novos")}>{ver === "novos" ? `Ver os que não quero (${rec.length})` : "Voltar aos novos"}</button>}</div>
       {ver === "novos" && !novos.length && <Cartao><Vazio>{area || tipo ? "Nenhuma novidade com esse filtro." : "Nenhuma novidade."} O que você quis está no <button type="button" className="link" onClick={() => ir("radar")}>Radar</button>.</Vazio></Cartao>}
       <div className="cargos">{(ver === "novos" ? novos : rec).map((a) => <Aviso key={a.id} a={a} recusado={ver !== "novos"} />)}</div>

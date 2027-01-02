@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { itensDoEdital, partesDaLei } from "./data/subtopicos.js";
 import { AREAS, porParte } from "./lib.js";
 import { useCamada } from "./rota.js";
 
@@ -26,18 +25,15 @@ export function OpcoesMateria({ mats }) {
   const op = (l) => l.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>), g = porParte(mats);
   return g.some(([p]) => p) ? g.map(([p, l]) => <optgroup key={p} label={p || "Outras matérias"}>{op(l)}</optgroup>) : op(mats);
 }
-// Subtópicos com a numeração e o texto do edital. Para lei citada sem detalhe, mostra as partes da lei.
-export function Subtopicos({ k, c }) {
-  const l = k ? itensDoEdital(k, c) : [], lei = k ? partesDaLei(k) : [];
-  return (
-    <div className="edital">
-      {l.map((x) => <div key={x.n}><p><b>{x.n}</b>{x.t}</p>{x.sub.length > 0 && <ul>{x.sub.map((s) => <li key={s.n}><b>{s.n}</b>{s.t}</li>)}</ul>}</div>)}
-      {lei.length > 0 && <div><p className="lei">Partes da lei, para dividir o estudo</p><ul>{lei.map((s) => <li key={s}>{s}</li>)}</ul></div>}
-      {!l.length && !lei.length && <p className="mudo">O edital não detalha este tópico.</p>}
-    </div>
-  );
+// Subtópicos do edital com uma caixa para marcar em cada um.
+export function Linhas({ grupos, tem, marcar }) {
+  return <div className="edital">{grupos.map((g) => <div key={g.n + g.linhas[0].id}>{g.t && <p>{g.n && <b>{g.n}</b>}{g.t}</p>}
+    {g.linhas.map((l) => { const on = tem.has(l.id) || (l.id === "t" && tem.size > 0); return <label key={l.id} className={on ? "ok" : ""}><input type="checkbox" checked={on} onChange={(e) => marcar(l.id, e.target.checked)} /><span>{l.n && <b>{l.n}</b>}{l.t}</span></label>; })}</div>)}</div>;
 }
-export const temSubtopicos = (k, c) => itensDoEdital(k, c).length + partesDaLei(k).length > 0;
+export const porParteOpcoes = (mats) => { const g = porParte(mats); return g.some(([p]) => p) ? g.map(([p, l]) => [p || "Outras matérias", l]) : [["", mats]]; };
+export function EscolherMateria({ titulo, mats, escolher, fechar }) {
+  return <Janela titulo={titulo} fechar={fechar}>{mats.length ? porParteOpcoes(mats).map(([p, l]) => <div className="troca" key={p}>{p && <h3>{p}</h3>}{l.map((e) => <button type="button" key={e.id} onClick={() => escolher(e.id)}><span><b>{e.nome}</b></span></button>)}</div>) : <Vazio>Todas as matérias já estão no dia de hoje.</Vazio>}</Janela>;
+}
 export const Vazio = ({ children }) => <p className="vazio">{children}</p>;
 export const Campo = ({ nome, largo, children }) => <label className={largo ? "campo largo" : "campo"}><span>{nome}</span>{children}</label>;
 
@@ -115,7 +111,7 @@ const TRACOS = {
   relogio: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.500l3 1.500", alvo: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z", livro: "M12 7v13M12 7c-2-1.700-4.500-2-8-2v13c3.500 0 6 .3 8 2 2-1.700 4.500-2 8-2V5c-3.500 0-6 .3-8 2z",
   chama: "M12 3.500c.5 3.500 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.200 2-4.200.3 1.500 1 2.200 1.700 2.400C10.500 8.500 10.500 6 12 3.500z", timer: "M12 7a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM12 10.500v3.200M10 3.500h4M12 3.500V7M17.500 7.500l1.200-1.200", painel: "M4 5h16v14H4zM9.500 5v14", aviso: "M12 4.500l8.500 15h-17zM12 10v4M12 16.800v.01",
   dashboard: "M4 4h7v9H4zM14 4h6v5h-6zM14 12h6v8h-6zM4 16h7v4H4z", olho: "M3 12c2.500-4.500 5.500-6.500 9-6.500s6.500 2 9 6.500c-2.500 4.500-5.500 6.500-9 6.500S5.500 16.500 3 12zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z", olhoFechado: "M4 4l16 16M9.500 6c.8-.3 1.600-.5 2.500-.5 3.500 0 6.500 2 9 6.500-.8 1.400-1.600 2.500-2.500 3.500M15.500 18c-1.100.4-2.200.5-3.500.5-3.500 0-6.500-2-9-6.500 1-1.900 2.200-3.300 3.500-4.300",
-  avisos: "M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4M12 5V3.500",
+  editar: "M5 19l1-4L16.500 4.500l3 3L9 18z", avisos: "M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4M12 5V3.500",
   mais: "M12 5v14M5 12h14", voltar: "M14.500 5.500L8 12l6.500 6.500", menu: "M4 7h16M4 12h16M4 17h16", fechar: "M6 6l12 12M18 6L6 18", tocar: "M8 5.500v13l10.500-6.500z", pausa: "M9 6v12M15 6v12", sair: "M10 4H5v16h5M14 8l4 4-4 4M18 12H9",
 };
 export const Icone = ({ nome }) => <svg className="icone" viewBox="0 0 24 24" aria-hidden="true"><path d={TRACOS[nome]} /></svg>;

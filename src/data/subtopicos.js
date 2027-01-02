@@ -1,4 +1,4 @@
-// O que estudar dentro de cada tópico. Nada aqui muda o que foi salvo.
+// O que estudar dentro de cada tópico. A marca de cada linha fica em "top-<tópico>", no campo s.
 // ITENS: numeração e texto do item 17.2 do edital da ANPD, cargo 3 (os básicos valem para todos os cargos).
 // ONDE: em que itens do edital está cada tópico, na ordem dos tópicos da matéria. Vários itens ficam separados por espaço.
 const ITENS = {
@@ -267,13 +267,19 @@ const LEI = {
 };
 // Tópicos que pedem mais de um bloco de estudo.
 const BLOCOS = { "adm-5": 4, "adm-14": 2, "adm-15": 2, "adm-17": 2, "adm-18": 2, "reg-4": 2, "reg-17": 2, "dados-4": 2, "dados-5": 2, "dados-6": 2, "dados-10": 2, "dados-14": 2, "dados-21": 2, "dados-24": 2, "gestao-11": 4, "gestao-8": 2, "ppd-8": 3, "const-3": 2, "metod-9": 2, "const-5": 2 };
-// Itens do edital em que o tópico está: cada item principal com os subitens embaixo.
-export function itensDoEdital(k, c) {
-  const i = k.lastIndexOf("-"), id = k.slice(0, i), textos = ITENS[id], nums = c?.grupo === "anpd" && ONDE[id]?.split("|")[k.slice(i + 1)]?.split(" ");
-  if (!nums) return [];
-  const g = new Map();
-  for (const n of nums) { const p = n.split(".")[0]; if (!g.has(p)) g.set(p, { n: p, t: textos[p], sub: [] }); if (n !== p) g.get(p).sub.push({ n, t: textos[n][0].toUpperCase() + textos[n].slice(1) }); }
-  return [...g.values()];
-}
 export const partesDaLei = (k) => { const i = k.lastIndexOf("-"); return LEI[k.slice(0, i)]?.[k.slice(i + 1)]?.split("|") || []; };
 export const blocosDe = (k) => BLOCOS[k] || 1;
+// O que marcar dentro de um tópico, com a numeração do edital: [{ n, t título, linhas: [{ id, n, t }] }].
+// Com uma linha só, ela vale pelo tópico inteiro. Dois tópicos no mesmo item do edital aparecem com o nome do tópico.
+export function subtopicosDe(k, c, nome) {
+  const i = k.lastIndexOf("-"), id = k.slice(0, i), textos = ITENS[id], onde = c?.grupo === "anpd" && ONDE[id]?.split("|"), nums = (onde && onde[k.slice(i + 1)]?.split(" ")) || [], lei = partesDaLei(k);
+  if (lei.length) return [{ n: nums.length === 1 ? nums[0] : "", t: nome, linhas: lei.map((t, j) => ({ id: "p" + (j + 1), n: "", t })) }];
+  if (!nums.length) return [{ n: "", t: "", linhas: [{ id: "t", n: "", t: nome }] }];
+  const g = new Map();
+  for (const n of nums) {
+    const p = n.split(".")[0], dividido = onde.filter((x) => x.split(" ").includes(n)).length > 1;
+    if (!g.has(p)) g.set(p, p === n ? { n: "", t: "", linhas: [] } : { n: p, t: textos[p], linhas: [] });
+    g.get(p).linhas.push({ id: n, n, t: dividido ? nome : textos[n][0].toUpperCase() + textos[n].slice(1) });
+  }
+  return [...g.values()];
+}

@@ -95,7 +95,7 @@ export default function FormConcurso({ inicial, fechar }) {
           <label className="marca largo"><input type="checkbox" checked={!!f.disc} onChange={(x) => set({ disc: x.target.checked })} />Tem prova discursiva ou redação</label>
         </div>
       </Cartao>
-      <Cartao titulo="Outras datas" texto="Isenção, pagamento, local de prova, resultado." acao={<button type="button" className="botao claro" onClick={() => set({ datas: [...f.datas, { id: "d" + novoId(), de: "", ate: "", t: "", d: "", acao: true }] })}>Incluir data</button>}>
+      <Cartao titulo="Outras datas" acao={<button type="button" className="botao claro" onClick={() => set({ datas: [...f.datas, { id: "d" + novoId(), de: "", ate: "", t: "", d: "", acao: true }] })}>Incluir data</button>}>
         {f.datas.map((d, i) => <div className="grade caixa" key={d.id}>
           <Campo nome="O que acontece" largo><input value={d.t} maxLength={200} onChange={(x) => mudarData(i, { t: x.target.value })} /></Campo>
           <Campo nome="De"><input type="date" value={d.de} onChange={(x) => mudarData(i, { de: x.target.value })} /></Campo>
@@ -103,7 +103,7 @@ export default function FormConcurso({ inicial, fechar }) {
           <button type="button" className="botao claro perigo" onClick={() => set({ datas: f.datas.filter((_, j) => j !== i) })}>Tirar data</button>
         </div>)}
       </Cartao>
-      <Cartao titulo="Matérias e tópicos" texto="Reaproveite uma matéria que já existe para levar junto o que você já estudou.">
+      <Cartao titulo="Matérias e tópicos">
         {f.materias.map((e) => {
           const on = aberta === e.id, opcoes = [...new Set([...topicosMat(e.id).map((t) => t.k), ...e.top])];
           return <div className="caixa" key={e.id}>

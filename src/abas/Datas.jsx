@@ -5,7 +5,7 @@ import { Cartao, Selo, Vazio, useApp } from "../ui.jsx";
 export default function Datas() {
   const { items, cargo: c } = useApp(), h = hoje(), l = cronograma(c), site = linkSeguro(c.link);
   return (
-    <Cartao titulo="Cronograma" texto={`${c.orgao}, ${c.cargo}. As datas podem mudar, confira no site da banca.`} acao={site && <a className="botao claro" href={site} target="_blank" rel="noopener noreferrer">Abrir site</a>}>
+    <Cartao titulo="Cronograma" acao={site && <a className="botao claro" href={site} target="_blank" rel="noopener noreferrer">Abrir site</a>}>
       {l.map((d) => {
         const k = chaveData(c, d.id), ok = !!items[k]?.ok, passou = d.ate < h, aberto = d.de <= h && !passou;
         return (

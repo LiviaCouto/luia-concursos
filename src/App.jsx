@@ -6,6 +6,7 @@ import { de, fecharTela, irPara, pedir, useVoltar } from "./rota.js";
 import { central, useAvisos } from "./avisos.js";
 import { useVersaoNova } from "./versao.js";
 import { biblioteca, concursos, configuracao, filaRevisao, hoje, noSeletor } from "./lib.js";
+import { marcarTopico } from "./semana.js";
 import { Cabecalho, Lateral, MenuCelular, TrocarConcurso } from "./casca/Menu.jsx";
 import { Cronometro, RegistrarEstudo, guardarCronometro, lerCronometro } from "./casca/Registrar.jsx";
 import Login, { NovaSenha } from "./casca/Login.jsx";
@@ -27,10 +28,6 @@ const GRUPOS = [
   [["avisos", "Avisos", Avisos], ["radar", "Radar", Radar], ["ajustes", "Preferências", Preferencias]],
 ];
 const ABAS = GRUPOS.flat(), GERAIS = ["dashboard", "avisos", "radar", "ajustes"];
-const TEXTOS = {
-  hoje: "Seu dia de estudo em um só lugar", conteudo: "Tópicos do edital e o que já foi estudado", planejamento: "Quanto e o que estudar em cada dia", revisoes: "Cada estudo volta na hora certa",
-  historico: "Tudo o que você já registrou", desempenho: "Acompanhe sua evolução nos estudos", datas: "Prazos e etapas do concurso", dashboard: "Como você está estudando", avisos: "Novidades e mudanças de data", radar: "Seus concursos, mestrados e cursos", ajustes: "Seu nome, suas metas e seus dados",
-};
 const abaDoLink = () => { const h = location.hash.slice(1); return ABAS.some((a) => a[0] === h) ? h : "hoje"; };
 
 export default function Sistema() {
@@ -65,7 +62,7 @@ function Painel() {
     pedir(() => { if (v !== aba) { irPara(v, aba); setAntes(aba); } setAba(v); setPedido(p); scrollTo(0, 0); });
   };
   const trocar = (id) => { setTrocou(true); mudarCfg({ sel: id }); };
-  const marcar = (k, x, v) => gravar({ ["top-" + k]: { ...items["top-" + k], [x]: v } });
+  const marcar = (k, x, v) => gravar(x === "c1" ? marcarTopico(items, k, v) : { ["top-" + k]: { ...items["top-" + k], [x]: v } });
   const setCron = (o) => { guardarCronometro(o); mudarCron(o); };
   const abrirRegistro = (d = {}) => setRegistro(d);
   const sair = comLogin ? async () => { if (!(await sairDaConta())) avisar("Ainda há dados para enviar. Confira a internet e tente de novo."); } : null;
@@ -76,8 +73,8 @@ function Painel() {
       <Lateral grupos={GRUPOS} />
       <MenuCelular grupos={GRUPOS} />
       <main>
-        <Cabecalho titulo={aba === "hoje" && cf.nome ? `Olá, ${cf.nome.split(" ")[0]}` : nome} texto={TEXTOS[aba]} />
-        {nova && <div className="faixa-alerta novidade"><span>O site tem uma versão nova. Salve o que estiver aberto e atualize. O cronômetro continua contando.</span><button type="button" className="botao claro" onClick={() => location.reload()}>Atualizar</button></div>}
+        <Cabecalho titulo={nome} />
+        {nova && <div className="faixa-alerta novidade"><span>O site tem uma versão nova. Salve o que estiver aberto e atualize.</span><button type="button" className="botao claro" onClick={() => location.reload()}>Atualizar</button></div>}
         {cargo || GERAIS.includes(aba) ? <Tela key={GERAIS.includes(aba) ? aba + (pedido || "") : `${aba}-${cargo?.id}`} /> : <p className="vazio">Todos os concursos estão arquivados. Abra o Radar para trazer um de volta.</p>}
       </main>
       <Cronometro />

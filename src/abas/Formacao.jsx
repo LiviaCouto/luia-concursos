@@ -22,7 +22,7 @@ export default function Formacao({ tipo, area }) {
   if (form) return <Form tipo={tipo} inicial={form} fechar={() => setForm(null)} />;
   return (
     <>
-      <div className="topo-lista"><p className="mudo">{l.length ? "" : "Toque em Quero em um aviso ou cadastre por aqui."}</p><button type="button" className="botao" onClick={() => setForm({})}>{`Novo ${T.um}`}</button></div>
+      <div className="topo-lista"><span /><button type="button" className="botao" onClick={() => setForm({})}>{`Novo ${T.um}`}</button></div>
       {!l.length && <Cartao><Vazio>{`Nenhum ${T.um}${area ? " dessa área" : ""} no Radar.`}</Vazio></Cartao>}
       <div className="cargos">{l.map((a) => <article className="cartao cargo" key={a.id}>
         <header><div><h2>{a.orgao}</h2><p>{a.cargo}</p></div></header><Dados a={a} />{a.resumo && <p className="mudo peq">{a.resumo}</p>}

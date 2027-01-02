@@ -52,9 +52,8 @@ function Evolucao() {
           <thead><tr><th>Matéria</th><th>Estudado</th><th>Revisado</th><th>Horas</th><th>Questões</th><th>{nome}</th></tr></thead>
           <tbody>{mats.map(({ e, o, p }) => <tr key={e.id}><td>{e.nome}</td><td>{p.p1}%</td><td>{p.p2}%</td><td>{hm(o.m)}</td><td>{itens(o)}</td><td>{pct(aproveitamento(o, c.saldo))}</td></tr>)}</tbody>
         </table></div>}
-        <p className="mudo peq">Horas e questões são do período escolhido, em qualquer concurso com o mesmo tópico.{c.saldo && " Saldo é (certas − erradas) ÷ questões, porque nesta banca cada erro desconta um acerto."}</p>
       </Cartao>
-      <Cartao titulo="Tópicos para reforçar" texto="Os de menor nota, com pelo menos 5 questões feitas." acao={<button type="button" className="botao claro" onClick={() => ir("revisoes")}>Revisões</button>}>
+      <Cartao titulo="Tópicos para reforçar" acao={<button type="button" className="botao claro" onClick={() => ir("revisoes")}>Revisões</button>}>
         {piores.map(([k, v]) => <div className="linha" key={k}><span><Onde e={c.materias.find((m) => m.top.includes(k))} nome={c.materias.find((m) => m.top.includes(k))?.nome || bib.mapa.get(bib.topicos.get(k).mat).nome} />{bib.topicos.get(k).t}</span><Selo tom={v >= cf.minimo ? "ok" : "alerta"}>{v}%</Selo></div>)}
         {!piores.length && <Vazio>Lance questões por tópico para ver esta lista.</Vazio>}
       </Cartao>

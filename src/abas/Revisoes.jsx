@@ -4,7 +4,7 @@ import { bs, filaRevisao, hoje, lista, novoId, pertence, pl, responder, soma } f
 import { BotaoApagar, Campo, Cartao, Onde, OpcoesMateria, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
 
 export default function Revisoes() {
-  const { items, bib, cargo: c, ir, cf } = useApp();
+  const { items, bib, cargo: c, ir } = useApp();
   const q = filaRevisao(items, c), total = lista(items, "erro").filter(pertence(c)).length;
   const [parte, setParte] = useState("hoje"), [tudo, setTudo] = useState(false);
   if (!c.materias.length) return <Cartao><Vazio>Este concurso ainda não tem matérias. <button type="button" className="link" onClick={() => ir("radar")}>Abra o Radar e toque em Editar</button> para incluir.</Vazio></Cartao>;
@@ -13,11 +13,10 @@ export default function Revisoes() {
     <>
       <Segmentos valor={parte} mudar={setParte} opcoes={[["hoje", `Para hoje${q.hoje.length ? ` (${q.hoje.length})` : ""}`], ["erros", `Caderno de erros${total ? ` (${total})` : ""}`]]} />
       {parte === "erros" ? <Caderno /> : <div className="colunas">
-        <Cartao titulo="Fila de hoje" texto={`Tópicos e erros voltam em 1, 7 e 30 dias. No máximo ${cf.maxRev} por dia.`} acao={q.feitas > 0 && <Selo tom="ok">{pl(q.feitas, "feita", "feitas")} hoje</Selo>}>
+        <Cartao titulo="Fila de hoje" acao={q.feitas > 0 && <Selo tom="ok">{pl(q.feitas, "feita", "feitas")} hoje</Selo>}>
           {[...q.hoje, ...(tudo ? q.espera : [])].map((r) => (r.topico ? <CartaoTopico key={r.id} r={r} /> : <CartaoErro key={r.id} erro={r} revisar />))}
-          {!q.hoje.length && !q.espera.length && <Vazio>Nada para revisar hoje. Cada estudo que você registra entra nesta fila no dia seguinte.</Vazio>}
-          {q.espera.length > 0 && !tudo && <p className="mudo peq">{pl(q.espera.length, "revisão passou", "revisões passaram")} do limite de hoje e {q.espera.length === 1 ? "fica" : "ficam"} para os próximos dias. <button type="button" className="link" onClick={() => setTudo(true)}>Mostrar mesmo assim</button></p>}
-          {q.outros > 0 && <p className="mudo peq">{pl(q.outros, "revisão espera", "revisões esperam")} em matérias de outros concursos.</p>}
+          {!q.hoje.length && !q.espera.length && <Vazio>Nada para revisar hoje.</Vazio>}
+          {q.espera.length > 0 && !tudo && <button type="button" className="link" onClick={() => setTudo(true)}>Mostrar mais {q.espera.length}</button>}
         </Cartao>
         <Cartao titulo="Próximas revisões">
           {q.proximas.slice(0, 10).map((r) => <div className="linha" key={r.id}><span><Onde {...origem(bib, c, r)} />{nome(r)}{!r.topico && <small>erro</small>}</span><b className="total">{bs(r.next)}</b></div>)}
@@ -101,7 +100,7 @@ function Caderno() {
   const l = lista(items, "erro").filter(pertence(c)).filter((x) => !e || (x.s !== "" && x.s != null ? tops.has(`${x.a}-${x.s}`) : x.a === e.id)).sort((a, b) => ((a.next || "9") < (b.next || "9") ? -1 : 1));
   return (
     <div className="colunas">
-      <Cartao titulo="Registrar erro" texto="Volta para revisão em 1, 7 e 30 dias, em todos os concursos com essa matéria."><FormErro /></Cartao>
+      <Cartao titulo="Registrar erro"><FormErro /></Cartao>
       <Cartao titulo="Erros registrados">
         <Campo nome="Matéria"><select value={f} onChange={(x) => setF(x.target.value)}><option value="">Todas</option><OpcoesMateria mats={c.materias} /></select></Campo>
         {l.map((x) => <CartaoErro key={x.id} erro={x} />)}

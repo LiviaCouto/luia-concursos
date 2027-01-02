@@ -74,7 +74,7 @@ export function TrocarConcurso() {
   const l = ativos.filter((c) => noSeletor(c) && normal(`${c.orgao} ${c.cargo} ${c.curto || ""} ${c.banca || ""}`).includes(normal(b)));
   const grupos = [["Com prova marcada", l.filter((c) => ehData(c.prova) && c.prova >= h)], ["Sem data de prova", l.filter((c) => !ehData(c.prova))], ["Prova realizada", l.filter((c) => ehData(c.prova) && c.prova < h)]].filter((g) => g[1].length);
   return (
-    <Janela titulo="Trocar de concurso" texto="As telas passam a mostrar só o concurso escolhido." fechar={fechar} rodape={<>
+    <Janela titulo="Trocar de concurso" fechar={fechar} rodape={<>
       <button type="button" className="botao claro" onClick={() => { fechar(); ir("radar"); }}>Ver todos no Radar</button>
       <button type="button" className="botao claro" onClick={() => { fechar(); ir("radar", "novo"); }}>Novo concurso</button></>}>
       <input type="search" placeholder="Buscar por órgão, cargo ou banca" aria-label="Buscar concurso" value={b} onChange={(e) => setB(e.target.value)} />
@@ -84,21 +84,21 @@ export function TrocarConcurso() {
           <span className="lado"><b>{prazo(c)}</b><small>{progs.get(c.id)}% estudado</small></span>
         </button>)}</div>)}
       {!l.length && <p className="vazio">Nenhum concurso encontrado.</p>}
-      <p className="mudo peq">Os que ainda não têm edital e banca ficam no Radar.</p>
     </Janela>
   );
 }
 
-export function Cabecalho({ titulo, texto }) {
-  const { cargo, cf, ir, abrirRegistro, aba, antes, cron } = useApp(), tela = useTelaAberta();
+export function Cabecalho({ titulo }) {
+  const { cargo, cf, ir, abrirRegistro, aba, antes, cron } = useApp(), tela = useTelaAberta(), emHoje = aba === "hoje";
   // Dentro de um formulário, volta para a tela dele. Nas telas, para a anterior ou para Hoje.
-  const volta = tela ? <Voltar para={NOMES[aba]} aoTocar={tela.sair} /> : aba !== "hoje" && <Voltar para={NOMES[antes] || NOMES.hoje} aoTocar={() => (antes ? voltar() : ir("hoje"))} />;
+  const volta = tela ? <Voltar para={NOMES[aba]} aoTocar={tela.sair} /> : !emHoje && <Voltar para={NOMES[antes] || NOMES.hoje} aoTocar={() => (antes ? voltar() : ir("hoje"))} />;
   return (
-    <>{volta}<header className="cabecalho">
-      <div><h1>{titulo}</h1><p className="mudo">{texto}</p></div>
-      {cargo?.materias.length > 0 && <>{aba !== "hoje" && !cron && <button type="button" className="botao claro so-pc" onClick={() => ir("hoje", "cron")}><Icone nome="timer" />Cronômetro</button>}<button type="button" className="botao so-pc" onClick={() => abrirRegistro()}><Icone nome="mais" />Adicionar estudo</button></>}
-      <button type="button" className="pessoa" onClick={() => ir("ajustes")}>
-        <span><b>{cf.nome || "Adicionar seu nome"}</b><small>Minhas preferências</small></span><i aria-hidden="true">{cf.nome ? iniciais(cf.nome) : <Icone nome="mais" />}</i>
+    <>{volta}<header className={emHoje ? "cabecalho em-hoje" : "cabecalho"}>
+      <h1>{titulo}</h1>
+      {cargo?.materias.length > 0 && <div className={emHoje ? "botoes" : "botoes so-pc"}>{!cron && <button type="button" className="botao claro" aria-label="Cronômetro" onClick={() => ir("hoje", "cron")}><Icone nome="timer" /><span className="so-pc">Cronômetro</span></button>}
+        {emHoje ? <button type="button" className="botao" onClick={() => ir("hoje", "outra")}><Icone nome="mais" />Estudar outra matéria</button> : <button type="button" className="botao" onClick={() => abrirRegistro()}><Icone nome="mais" />Registrar</button>}</div>}
+      <button type="button" className="pessoa" aria-label="Preferências" onClick={() => ir("ajustes")}>
+        {cf.nome && <span><b>{cf.nome}</b></span>}<i aria-hidden="true">{cf.nome ? iniciais(cf.nome) : <Icone nome="ajustes" />}</i>
       </button>
     </header></>
   );

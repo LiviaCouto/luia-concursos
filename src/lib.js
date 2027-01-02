@@ -33,7 +33,6 @@ export function emDias(d) {
 }
 
 /* ---------- configuração ---------- */
-import { dividirDia, diaMisto, diasEstudados, ehMistoDia, escolherTopico, fasesDe, prazoDe, previsao } from "./metodo.js";
 export const INICIO = "2026-12-28";
 // A janela Trocar de concurso só mostra os que já têm edital e banca. Os outros ficam no Radar.
 export const noSeletor = (c) => c.status !== "aguardando" && !!c.banca;
@@ -43,8 +42,8 @@ export function configuracao(items) {
   const c = items.cfg || {};
   // Em 01/01/2027 o tempo passou a 2h por dia. Tempos salvos antes disso ("dv" menor que 2) viram 2h e as folgas continuam.
   const dias = Array.isArray(c.dias) && c.dias.length === 7 ? (c.dv >= 2 ? c.dias : c.dias.map((d) => (d ? 120 : 0))) : Array(7).fill(120);
-  // Tamanho de bloco escolhido antes do método de 2h ("pl" marca os de depois) não vale mais, senão o dia fica com menos matérias.
-  return { dif: c.dif || {}, bloco: (c.pl && +c.bloco) || 0, modo: c.modo || "ciclo", maxRev: c.maxRev || 8, dias, iph: c.iph || 20, ini: c.ini || INICIO, sel: c.sel || "anpd3", nome: c.nome || "", inicial: c.inicial || "", minimo: c.minimo ?? 60, frase: c.frase !== false };
+  // "modo", "bloco", "dif" e "frase" são de versões anteriores. Ficam guardados em cfg, sem uso.
+  return { maxRev: c.maxRev || 8, dias, iph: c.iph || 20, ini: c.ini || INICIO, sel: c.sel || "anpd3", nome: c.nome || "", inicial: c.inicial || "", minimo: c.minimo ?? 60 };
 }
 // Minutos no formato de horas: 90 vira "1h30". Nos dados, o tempo continua em minutos.
 export function hm(min) {
@@ -138,51 +137,7 @@ export function resumo(items, c) {
   return { logs, total: t, semana: sem, prog: progresso(items, topicosDe(c)), dias: ehData(c.prova) ? dif(h, c.prova) : null };
 }
 
-/* ---------- plano do dia ---------- */
-// Dias fixos. Sem escolha salva em "rot-", a semana sai pronta: matérias diferentes em cada dia, com as partes da prova misturadas.
-export function rotinaDe(items, c, dias) {
-  const ids = c.materias.map((e) => e.id), salva = items["rot-" + c.id]?.d, cf = configuracao(items);
-  if (Array.isArray(salva) && salva.length === 7) return salva.map((d) => (d || []).filter((id) => ids.includes(id)));
-  const r = [[], [], [], [], [], [], []], uteis = [1, 2, 3, 4, 5, 6, 0].filter((d) => dias[d] > 0);
-  if (!ids.length || !uteis.length) return r;
-  // Primeiro uma vez cada matéria, depois as de maior peso de novo.
-  const todos = montarBlocos(items, c), uma = [...new Set(todos.map((b) => b.e))], fila = uma.map((e) => ({ e })), resto = [...todos];
-  tirar(resto, uma); fila.push(...resto);
-  let ontem = [];
-  for (const d of uteis) {
-    if (ids.some((id) => !fila.some((b) => b.e === id))) fila.push(...montarBlocos(items, c));
-    r[d] = escolher(fila, c, quantas(cf, dias[d]), ontem);
-    tirar(fila, r[d]); ontem = r[d];
-  }
-  return r;
-}
-// Fases e data em que o edital fica completo.
-export function planoAteProva(items, c) {
-  const cf = configuracao(items), h = hoje(), prev = previsao(items, c), fases = fasesDe(c, cf.ini, prev.fim), dia = h < cf.ini ? cf.ini : h;
-  return { prev, fases, fase: fases.findLast((f) => f.de <= dia)?.id || "base" };
-}
-export function planoDoDia(items, c, bib) {
-  const cf = configuracao(items), h = hoje(), dia = h < cf.ini ? cf.ini : h, sem = diaSemana(dia);
-  const acabou = ehData(c.prova) && h > c.prova, min = acabou || c.prova === h ? 0 : cf.dias[sem];
-  const feito = (k, x) => !!items["top-" + k]?.[x], sug = [];
-  const { prev, fases, fase } = planoAteProva(items, c), rotina = cf.modo === "semana" ? rotinaDe(items, c, cf.dias) : null;
-  // Nos dias fixos, a matéria que aparece pouco na semana junta mais tópicos por bloco.
-  const juntarNa = (id) => (prev.limite ? Math.min(3, Math.max(prev.juntar, Math.ceil((prev.falta.get(id) || 0) / Math.max(1, (prev.dias * rotina.filter((d) => d.includes(id)).length) / 7)))) : 1);
-  let por = "", misto = null, divisao = null;
-  if (!acabou && c.materias.length) {
-    const d = diaDoCiclo(items, c, min, rotina?.[sem]);
-    divisao = min ? d.divisao : null;
-    por = d.por;
-    if (min && ehMistoDia(diasEstudados(items, c, cf.ini))) misto = diaMisto(items, c, min);
-    const deHoje = lista(items, "log").filter((l) => l.d === h && temTopico(l)).map((l) => `${l.a}-${l.s}`);
-    for (const x of d.mats) {
-      // Bloco começado continua no mesmo tópico.
-      const meio = x.f && deHoje.findLast((k) => x.e.top.includes(k)), y = escolherTopico(items, x.e, fase, h, cf.modo === "semana" ? { ...prev, juntar: juntarNa(x.e.id) } : prev), k = meio || y.k;
-      sug.push({ e: x.e, k, t: k ? bib.topicos.get(k).t : "Matéria em geral", rev: !!k && feito(k, "c1"), alvo: x.m, f: x.f, ok: x.ok, m: Math.max(0, x.m - x.f), tipo: meio ? "questoes" : y.tipo, nota: meio ? "em andamento" : y.nota, junto: meio ? [] : y.junto, parcial: !meio && y.parcial });
-    }
-  }
-  return { min, itens: Math.round((min * cf.iph) / 60), sug, por, misto, fase, fases, divisao, prev, dia, antes: h < cf.ini, acabou };
-}
+/* ---------- notas ---------- */
 export function notasPorTopico(items, c) {
   const g = new Map();
   for (const l of lista(items, "log").filter(pertence(c))) if (temTopico(l)) { const k = `${l.a}-${l.s}`; g.set(k, [...(g.get(k) || []), l]); }
@@ -243,124 +198,9 @@ export function porTopico(items) {
 }
 export const fraco = (o, minimo) => !!o && itens(o) >= 5 && aproveitamento(o, false) < minimo;
 
-/* ---------- ciclo de estudos ---------- */
-// O ciclo é uma fila de blocos sem dia marcado. Ele anda com os minutos estudados em cada matéria, em qualquer concurso.
-// "ciclo-<cargo>" só existe depois de uma mudança: { b: [{ e matéria, m minutos }], base: minutos já contados antes, v volta, r regra }.
-// Cada dia tem 3 matérias diferentes (2 quando o tempo é curto), com as duas partes da prova juntas e sem repetir as do dia anterior, se der.
-// Fila salva antes dessa regra é montada de novo. O que foi estudado vem dos registros, então nada se perde.
-const REGRA = 2;
-const ladoDe = (e) => (/Espec/.test(e.parte) ? "E" : e.parte ? "B" : "");
-const ehMisto = (c) => new Set(c.materias.map(ladoDe).filter(Boolean)).size > 1;
-const mediaDia = (cf) => { const d = cf.dias.filter(Boolean); return d.length ? d.reduce((a, b) => a + b, 0) / d.length : 120; };
-export const blocoDe = (cf) => cf.bloco || dividirDia(mediaDia(cf)).m;
-const quantas = (cf, min) => dividirDia(min, cf.bloco).k;
-const porBloco = (cf, min) => dividirDia(min, cf.bloco).m;
-// Escolhe as matérias de um dia na ordem da fila. "ja" são as que já entraram no dia.
-// "falta" são as que ainda têm tópico novo: elas vêm antes das já vistas. Com o prazo apertado, ganham também da alternância.
-function escolher(fila, c, k, ontem, ja = [], falta = null, apertado = false) {
-  const dia = [...ja], mat = new Map(c.materias.map((e) => [e.id, e])), misto = ehMisto(c);
-  while (dia.length < k) {
-    let l = [...new Set(fila.map((b) => b.e))].filter((id) => mat.has(id) && !dia.includes(id));
-    if (!l.length) break;
-    const lados = new Set(dia.map((id) => ladoDe(mat.get(id))).filter(Boolean));
-    if (misto && lados.size === 1) { const outro = l.filter((id) => ladoDe(mat.get(id)) && !lados.has(ladoDe(mat.get(id))) && (!apertado || falta.has(id))); if (outro.length) l = outro; }
-    const pend = (id) => !falta || falta.has(id);
-    dia.push(l.find((id) => pend(id) && !ontem.includes(id)) || (apertado && l.find(pend)) || l.find((id) => !ontem.includes(id)) || l[0]);
-  }
-  return dia;
-}
-const tirar = (fila, ids) => ids.map((id) => fila.findIndex((b) => b.e === id)).filter((i) => i >= 0).sort((a, b) => b - a).forEach((i) => fila.splice(i, 1));
-const estudadas = (items, c, d) => { const { iph } = configuracao(items), logs = lista(items, "log").filter((l) => l.d === d); return new Map(c.materias.map((e) => [e.id, Math.round(logs.filter(pertenceMateria(e)).reduce((t, l) => t + minutos(l, iph), 0))]).filter(([, m]) => m > 0)); };
-// O dia parte da fila como ela estava de manhã, para a lista não mudar a cada registro. Estudou outra matéria? Ela entra no lugar.
-// Nos dias fixos, "rotina" traz as matérias escolhidas para o dia da semana.
-function diaDoCiclo(items, c, min, rotina) {
-  const cf = configuracao(items), h = hoje(), manha = Object.fromEntries(Object.entries(items).filter(([k, v]) => !(k.startsWith("log-") && v?.d === h)));
-  const prev = previsao(manha, c), editada = !!items["rot-" + c.id], fila = prioridade(filaDe(manha, c), prev);
-  const pend = new Set([...prev.falta.keys()].filter((id) => prev.falta.get(id))), apertado = prev.aperto > 0.75, ontem = [...estudadas(items, c, soma(h, -1)).keys()];
-  // Na semana montada pelo app, matéria já vista cede a vez quando o prazo aperta. A semana escolhida à mão fica como está.
-  const fixas = rotina?.length && !editada && rotina.some((id) => !prev.falta.get(id)) ? escolher(fila, c, rotina.length, ontem, rotina.filter((id) => prev.falta.get(id)), pend, apertado) : rotina;
-  const feitas = estudadas(items, c, h), qtd = fixas?.length || 0, divisao = dividirDia(min, cf.bloco, qtd), k = min ? divisao.k : 1;
-  const ids = escolher(qtd ? fixas.map((e) => ({ e })) : fila, c, k, qtd ? [] : ontem.filter((id) => !prev.urgentes.includes(id)), [...feitas.keys()], qtd ? null : pend, !qtd && apertado), m = min ? divisao.m : blocoDe(cf), nome = (id) => c.materias.find((e) => e.id === id).nome;
-  const mats = ids.map((id) => ({ e: c.materias.find((e) => e.id === id), m, f: feitas.get(id) || 0, ok: (feitas.get(id) || 0) >= m - 5 }));
-  const partes = [...new Set(mats.map((x) => x.e.parte).filter(Boolean))].map((p) => p.replace("Conhecimentos ", "")), descansam = ontem.filter((id) => !ids.includes(id));
-  tirar(fila, ids);
-  const e = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0]);
-  const por = mats.length < 2 ? "" : [`São ${mats.length} matérias diferentes${partes.length > 1 ? `, misturando ${e(partes)}` : ""}.`, descansam.length ? `Ontem você estudou ${e(descansam.map(nome))}, então hoje ${descansam.length > 1 ? "elas descansam" : "ela descansa"}.` : "Amanhã entram outras."].join(" ");
-  return { mats, por, fila, divisao, prev };
-}
-// Blocos que faltam nesta volta e, depois deles, os da próxima.
-// As matérias mais atrasadas para o prazo vêm primeiro.
-function prioridade(fila, prev) {
-  return [...prev.urgentes.map((e) => fila.find((b) => b.e === e)).filter(Boolean), ...fila];
-}
-const filaDe = (items, c) => [...cicloDe(items, c).blocos.filter((b) => !b.ok), ...montarBlocos(items, c, true)];
-export function proximosDias(items, c, n = 5) {
-  const cf = configuracao(items), h = hoje(), dias = [], falta = previsao(items, c).falta, pend = new Set([...falta.keys()].filter((id) => falta.get(id)));
-  let est = diasEstudados(items, c, cf.ini), d = h < cf.ini ? cf.ini : h, { mats, fila } = diaDoCiclo(items, c, cf.dias[diaSemana(d)]), ontem = [...estudadas(items, c, h).keys()];
-  if (cf.dias[diaSemana(d)]) { if (ehMistoDia(est)) dias.push({ d, misto: true, mats: [] }); else { dias.push({ d, mats }); ontem = mats.map((x) => x.e.id); } est++; } else fila = filaDe(items, c);
-  for (let i = 0; i < 60 && dias.length < n; i++) {
-    d = soma(d, 1);
-    const min = cf.dias[diaSemana(d)];
-    if (ehData(c.prova) && d >= c.prova) break;
-    if (!min) { ontem = []; continue; }
-    if (ehMistoDia(est++)) { dias.push({ d, misto: true, mats: [] }); continue; }
-    if (c.materias.some((e) => !fila.some((b) => b.e === e.id))) fila.push(...montarBlocos(items, c, true));
-    const k = quantas(cf, min), ids = escolher(fila, c, k, ontem, [], pend);
-    dias.push({ d, mats: ids.map((id) => ({ e: c.materias.find((e) => e.id === id), m: porBloco(cf, min), f: 0 })) });
-    tirar(fila, ids); ontem = ids;
-  }
-  return dias;
-}
-export const DIFICULDADE = { 1: "Fácil", 2: "Média", 3: "Difícil" };
-const minutos = (l, iph) => l.m || (itens(somaLogs([l])) * 60) / iph;
-function minutosPorMateria(items, c) {
-  const { iph } = configuracao(items), logs = lista(items, "log");
-  return Object.fromEntries(c.materias.map((e) => [e.id, Math.round(logs.filter(pertenceMateria(e)).reduce((t, l) => t + minutos(l, iph), 0))]));
-}
-// Quanto mais perto da prova, mais curta a volta: todas as matérias passam mais vezes.
-export function montarBlocos(items, c, vivo) {
-  const cf = configuracao(items), n = ehData(c.prova) ? dif(hoje(), c.prova) : null, mats = c.materias;
-  if (!mats.length) return [];
-  const total = Math.max(mats.length * 30, (cf.dias.reduce((a, b) => a + b, 0) || 840) * (n == null || n > 90 ? 1.5 : n > 30 ? 1 : 0.6));
-  const qs = mats.map((e) => +e.q || 0).filter(Boolean), media = qs.reduce((a, b) => a + b, 0) / (qs.length || 1), logs = vivo ? lista(items, "log") : [];
-  const pesos = mats.map((e) => {
-    let p = (qs.length ? +e.q || media : Math.sqrt(e.top.length || 1)) * { 1: 0.7, 2: 1, 3: 1.4 }[cf.dif[e.id] || 2];
-    if (vivo) { p *= 1 - 0.4 * (progresso(items, e.top).p1 / 100); if (fraco(somaLogs(logs.filter(pertenceMateria(e))), cf.minimo)) p *= 1.25; }
-    return p;
-  });
-  const soma_ = pesos.reduce((a, b) => a + b, 0), l = [], lado = blocoDe(cf), prazo = prazoDe(items, c, !vivo), volta = total / lado;
-  mats.forEach((e, i) => {
-    const m = Math.max(30, Math.round((total * pesos[i]) / soma_ / 15) * 15), q = Math.max(1, Math.round(m / lado), prazo.cabem ? Math.ceil((prazo.falta.get(e.id) * volta) / Math.max(prazo.cabem, prazo.total)) : 0);
-    for (let j = 0; j < q; j++) l.push({ e: e.id, m: lado, pos: (j + 0.5) / q, p: pesos[i] });
-  });
-  l.sort((a, b) => a.pos - b.pos || b.p - a.p);
-  const ordem = [], k = quantas(cf, mediaDia(cf));
-  for (let ontem = []; l.length;) { const ids = escolher(l, c, k, ontem); ids.forEach((id) => ordem.push({ e: id, m: lado })); tirar(l, ids); ontem = ids; }
-  return ordem;
-}
-// Junta aos dados os estudos novos, com a revisão agendada e a volta do ciclo, se fechou. Devolve { m: o que gravar, volta }.
-export function lancar(items, c, logs, m = {}) {
+// Junta aos dados os estudos novos, com a revisão agendada.
+export function lancar(items, logs, m = {}) {
   let d = { ...items, ...m };
-  const por = (x) => { Object.assign(m, x); d = { ...d, ...x }; };
-  for (const [k, l] of Object.entries(logs)) { por(agendar(d, l)); por({ [k]: l }); }
-  const volta = cicloDe(d, c).fim && !cicloDe(items, c).fim;
-  if (volta) por(novaVolta(d, c));
-  return { m, volta };
-}
-export function cicloDe(items, c) {
-  const doc = items["ciclo-" + c.id], ids = new Set(c.materias.map((e) => e.id)), b = ((doc?.r === REGRA && doc.b) || montarBlocos(items, c)).filter((x) => ids.has(x.e)), base = doc?.base || {};
-  const tem = minutosPorMateria(items, c);
-  for (const id in tem) tem[id] = Math.max(0, tem[id] - (base[id] || 0));
-  const blocos = b.map((x) => { const f = Math.min(tem[x.e], x.m); tem[x.e] -= f; return { ...x, f, ok: f >= x.m, mat: c.materias.find((e) => e.id === x.e) }; });
-  blocos.sort((x, y) => y.ok - x.ok); // feitos primeiro, sem mudar a ordem do resto
-  const usadas = new Set(b.map((x) => x.e));
-  return { blocos, base, v: doc?.v || 1, atual: blocos.findIndex((x) => !x.ok), feitos: blocos.filter((x) => x.ok).length, m: blocos.reduce((t, x) => t + x.m, 0), f: blocos.reduce((t, x) => t + x.f, 0), fim: blocos.length > 0 && blocos.every((x) => x.ok), faltam: c.materias.filter((e) => !usadas.has(e.id)) };
-}
-const chaveCiclo = (c) => "ciclo-" + c.id;
-export const refazerCiclo = (items, c) => { const x = cicloDe(items, c); return { [chaveCiclo(c)]: { b: montarBlocos(items, c, true), base: x.base, v: x.v, r: REGRA } }; };
-export const novaVolta = (items, c) => ({ [chaveCiclo(c)]: { b: montarBlocos(items, c, true), base: minutosPorMateria(items, c), v: cicloDe(items, c).v + 1, r: REGRA } });
-export function pularBloco(items, c, i) {
-  const x = cicloDe(items, c), b = x.blocos.map(({ e, m }) => ({ e, m }));
-  b.push(...b.splice(i, 1));
-  return { [chaveCiclo(c)]: { b, base: x.base, v: x.v, r: REGRA } };
+  for (const [k, l] of Object.entries(logs)) { const x = { ...agendar(d, l), [k]: l }; Object.assign(m, x); d = { ...d, ...x }; }
+  return m;
 }

@@ -1,10 +1,11 @@
 // Dados do app: um mapa simples { chave: valor }.
-//   cfg            configurações          top-<matéria>-<tópico>  {c1: 1ª passada, c2: revisão}
+//   cfg            configurações          top-<matéria>-<tópico>  {c1: estudado, c2: revisado, s: subtópicos marcados, d: dia}
 //   log-<id>       estudo lançado         erro-<id>               caderno de erros
 //   sim-<id>       simulado               crono-<id>              etapa do edital cumprida
 //   conc-<id>      concurso criado/editado mat-<id>               matéria ou tópicos criados
-//   rot-<cargo>    rotina da semana       disc-, radar-           formatos antigos, preservados
-//   rev-<matéria>-<tópico> revisão agendada  ciclo-<cargo>        ciclo de estudos
+//   rot-<cargo>_fixa  semana editada e troca de hoje (semana.js)
+//   rot-<cargo>, ciclo-<cargo>, disc-, radar-  formatos antigos, preservados
+//   rev-<matéria>-<tópico> revisão agendada
 //   dec-<id>       decisão sobre um aviso mest-<id>, curso-<id>  mestrado e curso no Radar
 //   Nos estudos: d data, a matéria, s tópico, t tipo, c certas, e erradas, b em branco, m minutos.
 // Tudo fica no localStorage. Com login (nuvem.js) ou dentro do Claude, também sincroniza com a conta.

@@ -53,7 +53,7 @@ export default function Dashboard() {
         <section className="indicador"><h2>Acertos</h2><Ficha nome="alvo" /><p className="valor">{nota == null ? "—" : `${nota}%`}</p><p className="mudo">{nota == null ? "Sem questões ainda" : `em ${pl(itens(d.total), "questão", "questões")}`}</p></section>
       </div>
 
-      <Cartao titulo="Frequência de estudo" icone="chama" tom="terra" texto="Quanto mais escuro, mais você estudou no dia."><Calendario porDia={d.porDia} meta={cf.dias} /></Cartao>
+      <Cartao titulo="Frequência de estudo" icone="chama" tom="terra"><Calendario porDia={d.porDia} meta={cf.dias} /></Cartao>
 
       <div className="colunas par">
         <Cartao titulo="Horas por matéria">
@@ -65,26 +65,26 @@ export default function Dashboard() {
         </Cartao>
       </div>
 
-      <Cartao titulo="O que você mais estudou" texto="Quanto maior o tópico, mais tempo você passou nele.">
+      <Cartao titulo="O que você mais estudou">
         {palavras.length ? <Nuvem palavras={palavras} /> : <Vazio>Registre estudos escolhendo o tópico para formar a sua nuvem.</Vazio>}
       </Cartao>
 
-      <Cartao titulo="Evolução dos acertos" texto={`Percentual nas últimas 12 semanas. A linha tracejada é o seu mínimo, ${cf.minimo}%.`} acao={d.todasMats.some((m) => itens(m.o)) && <label className="campo-linha"><span className="so-leitor">Matéria</span><select value={mat} onChange={(e) => setMat(e.target.value)}><option value="">Todas as matérias</option>{d.todasMats.filter((m) => itens(m.o)).map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></label>}>
+      <Cartao titulo="Evolução dos acertos" texto="Últimas 12 semanas" acao={d.todasMats.some((m) => itens(m.o)) && <label className="campo-linha"><span className="so-leitor">Matéria</span><select value={mat} onChange={(e) => setMat(e.target.value)}><option value="">Todas as matérias</option>{d.todasMats.filter((m) => itens(m.o)).map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></label>}>
         {semanas.some((s) => s.v != null) ? <Linha dados={semanas} minimo={cf.minimo} /> : <Vazio>A linha aparece quando você lançar questões certas e erradas.</Vazio>}
       </Cartao>
 
       <div className="colunas par">
-        <Cartao titulo="Pontos fracos" texto={`Tópicos abaixo de ${cf.minimo}% de acerto.`}>
+        <Cartao titulo="Pontos fracos">
           {fracos.map((t) => <div className="linha rende" key={t.k}><span><Onde {...origem(t.k)} />{bib.topicos.get(t.k).t}<small>{t.o.e} erradas em {itens(t.o)}</small></span><Selo tom="alerta">{t.a}%</Selo>{!cron && <button type="button" className="botao claro" onClick={() => estudar(t.k)}>Estudar</button>}</div>)}
-          {!fracos.length && <Vazio>Nenhum por enquanto. Contam os tópicos com 5 questões ou mais.</Vazio>}
+          {!fracos.length && <Vazio>Nenhum por enquanto.</Vazio>}
         </Cartao>
-        <Cartao titulo="Matérias esquecidas" texto="As que você não vê há mais tempo.">
+        <Cartao titulo="Matérias esquecidas">
           {esquecidas.map((m) => <div className="linha" key={m.id}><span>{m.nome}</span><b className={m.n >= 14 ? "total urgente" : "total"}>{m.n == null ? "ainda não vista" : `há ${m.n} dias`}</b></div>)}
           {!esquecidas.length && <Vazio>{nada ? "Aparecem aqui depois de 3 dias sem estudo." : "Nada parado há mais de 3 dias."}</Vazio>}
         </Cartao>
       </div>
 
-      <Cartao titulo="Ritmo até a prova" texto="Quanto do edital você já cobriu e o que falta por semana para fechar a tempo.">
+      <Cartao titulo="Ritmo até a prova">
         <div className="ritmos">{corrida.map((x) => { const p = resumo(items, x).prog, n = dias(x), falta = p.n - p.c1, sems = n > 0 ? Math.max(1, n / 7) : 0; return (
           <div className="ritmo" key={x.id}><Barra nome={`${x.orgao}, ${x.curto || x.cargo}`} detalhe={`${p.c1} de ${p.n} tópicos`} pct={p.p1} />
             <p className="mudo peq">{n == null ? "Sem data de prova." : n < 0 ? "Prova realizada." : `${n === 0 ? "A prova é hoje" : `${pl(n, "dia", "dias")} até a prova`}. ${!falta ? "Edital coberto." : sems ? `Faltam ${pl(falta, "tópico", "tópicos")}, cerca de ${Math.ceil(falta / sems)} por semana.` : ""}`}</p></div>); })}</div>
