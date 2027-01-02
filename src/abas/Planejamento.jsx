@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { gravar, mudarCfg } from "../store.js";
 import { cicloDe, DIAS, DIFICULDADE, ehData, hm, novaVolta, num, pularBloco, refazerCiclo, rotinaDe } from "../lib.js";
-import { Campo, Cartao, Segmentos, Tempo, useApp } from "../ui.jsx";
+import { Campo, Cartao, Onde, Segmentos, Tempo, useApp } from "../ui.jsx";
 
 const ORDEM = [1, 2, 3, 4, 5, 6, 0];
 export default function Planejamento() {
@@ -57,13 +57,13 @@ function Ciclo() {
         {x.fim && <p className="nota ciclo-fim">Volta concluída. <button type="button" className="link" onClick={() => gravar(novaVolta(items, c))}>Começar a próxima</button></p>}
         {x.faltam.length > 0 && <p className="nota ciclo-fim">{x.faltam.map((e) => e.nome).join(", ")} ainda não {x.faltam.length === 1 ? "está" : "estão"} no ciclo. Toque em Refazer para incluir.</p>}
         <ol className="blocos">{vis.map(([b, i]) => <li key={i} className={b.ok ? "ok" : i === x.atual ? "agora" : ""}>
-          <b className="n">{b.ok ? "✓" : i + 1}</b><span>{b.mat.nome}<small>{b.f > 0 && !b.ok ? `${hm(b.f)} de ${hm(b.m)}` : hm(b.m)}</small></span>
+          <b className="n">{b.ok ? "✓" : i + 1}</b><span><Onde e={b.mat} /><small>{b.f > 0 && !b.ok ? `${hm(b.f)} de ${hm(b.m)}` : hm(b.m)}</small></span>
           {i === x.atual && <div className="acoes"><button type="button" className="botao claro" onClick={() => { gravar(pularBloco(items, c, i)); avisar("Bloco foi para o fim da volta"); }}>Deixar para depois</button><button type="button" className="botao" onClick={() => ir("hoje")}>Estudar</button></div>}
         </li>)}</ol>
         {x.blocos.length > 6 && <button type="button" className="botao claro" onClick={() => setTodos(!todos)}>{todos ? "Mostrar menos" : `Ver os ${x.blocos.length} blocos`}</button>}
       </Cartao>
       <Cartao titulo="Tempo por matéria" texto="O ciclo usa o número de questões do edital, ou a quantidade de tópicos quando o edital não divide. Também pesam a dificuldade, o que falta estudar e a data da prova." acao={<label className="campo-linha">Bloco de <select aria-label="Tamanho do bloco" value={cf.bloco} onChange={(e) => mudar({ bloco: +e.target.value })}>{LADOS.map((n) => <option key={n} value={n}>{hm(n)}</option>)}</select></label>}>
-        {porMat.map(({ e, m, f }) => <div className="linha dif" key={e.id}><span>{e.nome}<small>{hm(f)} de {hm(m)} nesta volta</small></span>
+        {porMat.map(({ e, m, f }) => <div className="linha dif" key={e.id}><span><Onde e={e} /><small>{hm(f)} de {hm(m)} nesta volta</small></span>
           <div className="segmentos mini-seg" role="group" aria-label={`Dificuldade de ${e.nome}`}>{Object.entries(DIFICULDADE).map(([v, t]) => <button type="button" key={v} aria-pressed={(cf.dif[e.id] || 2) === +v} onClick={() => mudar({ dif: { ...cf.dif, [e.id]: +v } })}>{t}</button>)}</div></div>)}
       </Cartao>
     </>

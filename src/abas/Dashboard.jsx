@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { AREAS, DIAS, aproveitamento, br, bs, constancia, diaSemana, dif, ehData, fraco, hm, hoje, itens, lista, pertence, pl, porTopico, resumo, semanaAtual, soma, somaLogs } from "../lib.js";
-import { Barra, Campo, Cartao, Ficha, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import { Barra, Campo, Cartao, Ficha, Onde, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
 import { Calendario, GraficoHoras, Linha, Nuvem, Pizza } from "../graficos.jsx";
 
 const PERIODOS = [["7", "7 dias"], ["30", "30 dias"], ["90", "90 dias"], ["", "Tudo"]], ORDEM = [1, 2, 3, 4, 5, 6, 0];
@@ -32,6 +32,7 @@ export default function Dashboard() {
   const vistas = new Map(d.todasMats.map((m) => [m.id, m.ult])), esquecidas = (c ? c.materias.map((e) => ({ id: e.id, nome: e.nome, ult: vistas.get(e.id) || "" })) : d.todasMats).map((m) => ({ ...m, n: m.ult ? dif(m.ult, h) : null })).filter((m) => m.n == null || m.n >= 3).sort((a, b) => (b.n ?? -1) - (a.n ?? -1)).slice(0, 6);
   const dias = (x) => (ehData(x.prova) ? dif(h, x.prova) : null), ordem = (x) => (x.id === cargo?.id ? "" : x.prova), corrida = c ? [c] : daArea.filter((x) => x.materias.length && dias(x) >= 0 && dias(x) != null).sort((a, b) => (ordem(a) < ordem(b) ? -1 : 1));
 
+  const origem = (k) => { const e = c?.materias.find((m) => m.top.includes(k)); return { e, nome: e?.nome || bib.mapa.get(bib.topicos.get(k).mat).nome }; };
   const estudar = (k) => {
     const alvo = [c, cargo, ...ativos].find((x) => x?.materias.some((m) => m.top.includes(k))); if (!alvo) return avisar("Esse tópico não está em nenhum concurso ativo");
     if (alvo.id !== cargo?.id) trocar(alvo.id);
@@ -74,7 +75,7 @@ export default function Dashboard() {
 
       <div className="colunas par">
         <Cartao titulo="Pontos fracos" texto={`Tópicos abaixo de ${cf.minimo}% de acerto.`}>
-          {fracos.map((t) => <div className="linha rende" key={t.k}><span>{bib.topicos.get(t.k).t}<small>{bib.mapa.get(bib.topicos.get(t.k).mat).nome}, {t.o.e} erradas em {itens(t.o)}</small></span><Selo tom="alerta">{t.a}%</Selo>{!cron && <button type="button" className="botao claro" onClick={() => estudar(t.k)}>Estudar</button>}</div>)}
+          {fracos.map((t) => <div className="linha rende" key={t.k}><span><Onde {...origem(t.k)} />{bib.topicos.get(t.k).t}<small>{t.o.e} erradas em {itens(t.o)}</small></span><Selo tom="alerta">{t.a}%</Selo>{!cron && <button type="button" className="botao claro" onClick={() => estudar(t.k)}>Estudar</button>}</div>)}
           {!fracos.length && <Vazio>Nenhum por enquanto. Contam os tópicos com 5 questões ou mais.</Vazio>}
         </Cartao>
         <Cartao titulo="Matérias esquecidas" texto="As que você não vê há mais tempo.">

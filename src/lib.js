@@ -79,16 +79,24 @@ export function concursos(items, bib) {
     // Vagas e salário que estavam vazios quando o concurso foi editado continuam vindo do app.
     mapa.set(id, { ...base, ...d, vagas: d.vagas || base.vagas, salario: d.salario || base.salario, id });
   }
+  // Concurso editado antes de existir a parte da prova continua recebendo a que vem do app.
+  const doApp = new Map(CARGOS.map((c) => [c.id, new Map(c.materias.map((e) => [e.id, e.parte]))]));
   return [...mapa.values()].map((c) => ({
     ...c,
     orgao: c.orgao || "Concurso",
     datas: c.datas || [],
-    materias: (c.materias || []).filter((e) => bib.mapa.has(e.id)).map((e) => ({ ...e, nome: e.nome || bib.mapa.get(e.id).nome, top: (e.top || []).filter((k) => bib.topicos.has(k)) })),
+    materias: (c.materias || []).filter((e) => bib.mapa.has(e.id)).map((e) => ({ ...e, parte: e.parte ?? doApp.get(c.id)?.get(e.id) ?? "", nome: e.nome || bib.mapa.get(e.id).nome, top: (e.top || []).filter((k) => bib.topicos.has(k)) })),
   })).sort(porProva);
 }
 export function porProva(a, b) {
   const h = hoje(), o = (c) => (!ehData(c.prova) ? "8" : c.prova < h ? "9" + c.prova : c.prova);
   return o(a) < o(b) ? -1 : o(a) > o(b) ? 1 : (a.orgao + a.cargo).localeCompare(b.orgao + b.cargo);
+}
+// Matérias agrupadas pela parte da prova, sem mudar a ordem delas.
+export function porParte(mats) {
+  const g = new Map();
+  for (const e of mats) g.set(e.parte || "", [...(g.get(e.parte || "") || []), e]);
+  return [...g];
 }
 export const nomeCurto = (c) => c.curto || c.cargo || "Cargo";
 // A ANPD usa as chaves antigas, para manter o que já foi marcado.

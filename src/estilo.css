@@ -140,6 +140,13 @@ main { width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 32px 60px; 
 .senha input { padding-right: 52px; }
 .senha .olho { position: absolute; right: 3px; bottom: 3px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: none; color: var(--mudo); }
 
+.onde { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 4px; }
+.onde b { font: 600 16px/1.35 var(--apoio); }
+.parte { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; }
+.parte .selo { font-size: 15px; }
+.parte small { font: 400 14px/1.2 var(--corpo); color: var(--mudo); }
+.materias td small { display: block; color: var(--mudo); }
+
 /* ---------- dashboard ---------- */
 .filtro-area { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .filtro-area button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--linha); border-radius: 22px; background: var(--papel); color: var(--texto); font: 500 14px/1.2 var(--apoio); }
@@ -505,3 +512,9 @@ th:first-child, td:first-child { text-align: left; white-space: normal; min-widt
   .aviso { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: max-content; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* No celular, o tópico ocupa a largura toda e os botões descem. */
+@media (max-width: 560px) {
+  .linha:has(.onde) { flex-wrap: wrap; }
+  .linha:has(.onde) > span:has(.onde) { flex: 1 1 100%; }
+}

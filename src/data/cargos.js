@@ -73,7 +73,7 @@ const TI_PROVAVEL = [
 const prof = { area: "Educação", cargo: "Professor de Língua Portuguesa" };
 const LP = "0-14";
 
-export const CARGOS = [
+const LISTA = [
   { ...anpd, id: "anpd3", cargo: "Especialista em Regulação, Qualquer Formação", curto: "Qualquer Formação", area: "Qualquer formação", vagas: "10 vagas, até 62 aprovados",
     materias: [...ANPD_BASICOS, m("riscos", "0-13"), m("metod", "0-19"), m("ppd", "0-10"), m("gestao", "0-20"), m("const", "0-5", null, "edital", "Direito Constitucional e Administrativo")],
     rotina: [["port"], ["dados"], ["gestao"], ["adm", "const"], ["riscos", "ppd"], ["reg", "etica"], ["metod"]] },
@@ -130,3 +130,16 @@ export const CARGOS = [
     datas: [{ id: "edital", de: "2027-04-01", ate: "2027-04-30", t: "Previsão de publicação do edital", d: "Previsão da prefeitura, pode mudar." }],
     materias: [m("port", "0-16", null, P), m("rlm", "0-8,14-16", null, P), m("info", "0-9", null, P), m("munic", "0-2", null, P)] },
 ];
+
+// Parte da prova de cada matéria, com o nome que o edital usa. "resto" vale para as matérias que não foram citadas.
+// Sem confirmação no edital, a matéria fica sem essa informação.
+const BAS = "Conhecimentos Básicos", GER = "Conhecimentos Gerais", COM = "Conhecimentos Complementares", ESP = "Conhecimentos Específicos";
+const partes = (resto, grupos) => (id) => Object.keys(grupos).find((g) => grupos[g].split(" ").includes(id)) || resto;
+const anpdP = partes(ESP, { [BAS]: "port etica reg adm dados" }), audP = partes(ESP, { [GER]: "port ingles rlm etica" }), crcP = partes(ESP, { [BAS]: "port rlm ingles", [COM]: "crc" });
+const PARTES = {
+  anpd3: anpdP, anpd1: anpdP, bcdados: audP, bcseg: audP, bctec: partes(ESP, { [GER]: "port rlm bd etica" }), crcsup: crcP, crcti: crcP,
+  rfb: partes(ESP, { [BAS]: "port ingles rlm const adm gpub cdados" }), petro: partes(ESP, { [GER]: "port info petro" }),
+  extremoz: partes("", { [ESP]: "pedag lp" }), itaitinga: partes("", { [ESP]: "pedag lp" }), uniao: partes("", { [ESP]: "lp" }),
+};
+export const NOMES_PARTES = [BAS, GER, COM, ESP];
+export const CARGOS = LISTA.map((c) => (PARTES[c.id] ? { ...c, materias: c.materias.map((e) => ({ ...e, parte: PARTES[c.id](e.id) })) } : c));

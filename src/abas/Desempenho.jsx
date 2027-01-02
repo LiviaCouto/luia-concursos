@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
 import { aproveitamento, br, diaSemana, hm, hoje, itens, lista, notasPorTopico, novoId, num, pertenceMateria, pl, progresso, resumo, soma, somaLogs } from "../lib.js";
-import { BotaoApagar, Campo, Cartao, Ficha, Icone, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import { BotaoApagar, Campo, Cartao, Ficha, Icone, Onde, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
 import { GraficoHoras, GraficoQuestoes, Rosca, porTempo } from "../graficos.jsx";
 
 export default function Desempenho() {
@@ -55,7 +55,7 @@ function Evolucao() {
         <p className="mudo peq">Horas e questões são do período escolhido, em qualquer concurso com o mesmo tópico.{c.saldo && " Saldo é (certas − erradas) ÷ questões, porque nesta banca cada erro desconta um acerto."}</p>
       </Cartao>
       <Cartao titulo="Tópicos para reforçar" texto="Os de menor nota, com pelo menos 5 questões feitas." acao={<button type="button" className="botao claro" onClick={() => ir("revisoes")}>Revisões</button>}>
-        {piores.map(([k, v]) => <div className="linha" key={k}><span>{bib.topicos.get(k).t}<small>{bib.mapa.get(bib.topicos.get(k).mat).nome}</small></span><Selo tom={v >= cf.minimo ? "ok" : "alerta"}>{v}%</Selo></div>)}
+        {piores.map(([k, v]) => <div className="linha" key={k}><span><Onde e={c.materias.find((m) => m.top.includes(k))} nome={c.materias.find((m) => m.top.includes(k))?.nome || bib.mapa.get(bib.topicos.get(k).mat).nome} />{bib.topicos.get(k).t}</span><Selo tom={v >= cf.minimo ? "ok" : "alerta"}>{v}%</Selo></div>)}
         {!piores.length && <Vazio>Lance questões por tópico para ver esta lista.</Vazio>}
       </Cartao>
     </>

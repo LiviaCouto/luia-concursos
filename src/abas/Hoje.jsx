@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
 import { aproveitamento, br, bs, chaveData, cicloDe, constancia, cronograma, DIAS, diaSemana, dif, emDias, hm, hoje, itens, lista, novaVolta, pertence, pertenceMateria, pl, planoDoDia, progresso, resumo, semanaAtual, soma, somaLogs } from "../lib.js";
-import { Barra, Cartao, Ficha, Icone, Vazio, useApp } from "../ui.jsx";
+import { Barra, Cartao, Ficha, Icone, Onde, Vazio, useApp } from "../ui.jsx";
 import { GraficoHoras, GraficoQuestoes, porTempo } from "../graficos.jsx";
 import { CartaoCronometro } from "../casca/Registrar.jsx";
 import { FRASES } from "../data/frases.js";
@@ -41,7 +41,7 @@ export default function Hoje() {
       <div className="painel">
         <div>
           <Cartao titulo="Estudar hoje" texto={p.acabou ? "" : p.antes ? `O plano começa em ${br(p.dia)}. Se quiser, já adiante.` : p.min ? `${hm(feito.m)} de ${hm(p.min)} e ${itens(feito)} de ${p.itens} questões.` : "Hoje é folga na sua rotina."} acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Ver plano</button>}>
-            {p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : p.sug.map((s, i) => <div className="linha" key={s.k || i}><span>{s.t}<small>{[s.e.nome, s.m && hm(s.m), s.tipo ? "resolver questões" : s.rev && "revisão"].filter(Boolean).join(", ")}</small></span>
+            {p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : p.sug.map((s, i) => <div className="linha" key={s.k || i}><span><Onde e={s.e} />{s.t}<small>{[s.m && hm(s.m), s.tipo ? "resolver questões" : s.rev && "revisão"].filter(Boolean).join(", ")}</small></span>
               <div className="acoes">{!cron && <button type="button" className="botao claro quadrado" aria-label={`Iniciar cronômetro: ${s.t}`} onClick={() => comecar(s)}><Icone nome="tocar" /></button>}<button type="button" className="botao claro" onClick={() => abrirRegistro({ e: s.e.id, k: s.k, marca: !s.k ? "" : s.rev ? "c2" : "c1", t: s.tipo || (s.rev ? "revisao" : "teoria") })}>Registrar</button></div></div>)}
             {!p.acabou && cic?.fim && <Vazio>Você fechou a volta {cic.v} do ciclo. <button type="button" className="link" onClick={() => gravar(novaVolta(items, c))}>Começar a próxima</button></Vazio>}
             {!p.acabou && !cic && !p.sug.length && <Vazio>Você já revisou o edital inteiro.</Vazio>}
@@ -50,7 +50,7 @@ export default function Hoje() {
           </Cartao>
           <Cartao titulo="Matérias" acao={<button type="button" className="botao claro" onClick={() => ir("conteudo")}>Ver tópicos</button>}>
             <table className="materias"><thead><tr><th>Matéria</th><th>Horas</th><th>Questões</th><th>{c.saldo ? "Saldo" : "Acerto"}</th><th>Estudado</th></tr></thead>
-              <tbody>{c.materias.map((e) => { const o = somaLogs(r.logs.filter(pertenceMateria(e))), g = progresso(items, e.top), a = aproveitamento(o, c.saldo); return <tr key={e.id}><td>{e.nome}</td><td>{hm(o.m)}</td><td>{itens(o)}</td><td>{a == null ? "—" : `${a}%`}</td><td><span className="mini"><span className="trilho"><i style={{ width: `${g.p1}%` }} /></span>{g.p1}%</span></td></tr>; })}</tbody></table>
+              <tbody>{c.materias.map((e) => { const o = somaLogs(r.logs.filter(pertenceMateria(e))), g = progresso(items, e.top), a = aproveitamento(o, c.saldo); return <tr key={e.id}><td>{e.nome}{e.parte && <small>{e.parte}</small>}</td><td>{hm(o.m)}</td><td>{itens(o)}</td><td>{a == null ? "—" : `${a}%`}</td><td><span className="mini"><span className="trilho"><i style={{ width: `${g.p1}%` }} /></span>{g.p1}%</span></td></tr>; })}</tbody></table>
           </Cartao>
         </div>
         <div>

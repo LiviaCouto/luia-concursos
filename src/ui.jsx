@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { AREAS } from "./lib.js";
+import { AREAS, porParte } from "./lib.js";
 import { useCamada } from "./rota.js";
 
 // Tudo que as abas precisam: dados, biblioteca, lista de concursos, cargo selecionado e ações.
@@ -17,6 +17,14 @@ export function Cartao({ titulo, texto, acao, icone, tom = "", children, id }) {
 // Ícone dentro de um quadrado colorido.
 export const Ficha = ({ nome, tom = "" }) => <span className={`ficha ${tom}`}><Icone nome={nome} /></span>;
 export const Selo = ({ tom = "", children }) => <span className={`selo ${tom}`}>{children}</span>;
+// De onde vem o tópico: a parte da prova e a matéria. Fica sempre antes do texto dele.
+const TOM = (p) => (/Espec/.test(p) ? "terra" : /Compl/.test(p) ? "info" : "ok");
+export const Parte = ({ nome }) => (nome ? <Selo tom={TOM(nome)}>{nome}</Selo> : null);
+export const Onde = ({ e, nome = e?.nome }) => <span className="onde"><Parte nome={e?.parte} /><b>{nome}</b></span>;
+export function OpcoesMateria({ mats }) {
+  const op = (l) => l.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>), g = porParte(mats);
+  return g.some(([p]) => p) ? g.map(([p, l]) => <optgroup key={p} label={p || "Outras matérias"}>{op(l)}</optgroup>) : op(mats);
+}
 export const Vazio = ({ children }) => <p className="vazio">{children}</p>;
 export const Campo = ({ nome, largo, children }) => <label className={largo ? "campo largo" : "campo"}><span>{nome}</span>{children}</label>;
 

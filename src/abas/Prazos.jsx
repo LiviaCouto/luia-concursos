@@ -1,6 +1,6 @@
 import { bs, chaveData, dif, ehData, emDias, hoje } from "../lib.js";
 import { areaDe } from "../avisos.js";
-import { Cartao, Selo, Vazio, useApp } from "../ui.jsx";
+import { Cartao, Onde, Selo, Vazio, useApp } from "../ui.jsx";
 
 // Provas, inscrições e tópicos que contam em mais de um edital, em todos os concursos ativos.
 export default function Prazos({ area }) {
@@ -30,7 +30,7 @@ export default function Prazos({ area }) {
         </Cartao>
       </div>
       <Cartao titulo="Tópicos que mais rendem" icone="alvo" tom="terra" texto="Ainda não estudados e cobrados em mais de um concurso. Aparecem até dois por matéria.">
-        {valem.map((t) => <div className="linha rende" key={t.k}><span>{bib.topicos.get(t.k).t}<small>{t.e.nome}</small></span><Selo tom="ok">{t.cs.size} concursos</Selo>{!cron && <button type="button" className="botao claro" onClick={() => estudar(t)}>Estudar</button>}</div>)}
+        {valem.map((t) => <div className="linha rende" key={t.k}><span><Onde nome={t.e.nome} />{bib.topicos.get(t.k).t}</span><Selo tom="ok">{t.cs.size} concursos</Selo>{!cron && <button type="button" className="botao claro" onClick={() => estudar(t)}>Estudar</button>}</div>)}
         {!valem.length && <Vazio>Nenhum tópico pendente em comum entre os seus concursos.</Vazio>}
       </Cartao>
     </>

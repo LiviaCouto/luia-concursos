@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
 import { bs, filaRevisao, hoje, lista, novoId, pertence, pl, responder, soma } from "../lib.js";
-import { BotaoApagar, Campo, Cartao, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import { BotaoApagar, Campo, Cartao, Onde, OpcoesMateria, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
 
 export default function Revisoes() {
   const { items, bib, cargo: c, ir, cf } = useApp();
@@ -20,7 +20,7 @@ export default function Revisoes() {
           {q.outros > 0 && <p className="mudo peq">{pl(q.outros, "revisão espera", "revisões esperam")} em matérias de outros concursos.</p>}
         </Cartao>
         <Cartao titulo="Próximas revisões">
-          {q.proximas.slice(0, 10).map((r) => <div className="linha" key={r.id}><span>{nome(r)}<small>{bib.mapa.get(r.a)?.nome}{r.topico ? "" : ", erro"}</small></span><b className="total">{bs(r.next)}</b></div>)}
+          {q.proximas.slice(0, 10).map((r) => <div className="linha" key={r.id}><span><Onde {...origem(bib, c, r)} />{nome(r)}{!r.topico && <small>erro</small>}</span><b className="total">{bs(r.next)}</b></div>)}
           {!q.proximas.length && <Vazio>Nenhuma revisão agendada.</Vazio>}
           {q.proximas.length > 10 && <p className="mudo peq">E mais {q.proximas.length - 10}.</p>}
         </Cartao>
@@ -28,6 +28,9 @@ export default function Revisoes() {
     </>
   );
 }
+
+// No concurso atual a matéria tem o nome do edital. Fora dele, vale o da biblioteca.
+const origem = (bib, c, r) => { const e = c.materias.find((m) => (r.s !== "" && r.s != null ? m.top.includes(`${r.a}-${r.s}`) : m.id === r.a)); return { e, nome: e?.nome || bib.mapa.get(r.a)?.nome }; };
 
 function CartaoTopico({ r }) {
   const { items, bib, cargo: c, avisar, abrirRegistro } = useApp();
@@ -39,8 +42,8 @@ function CartaoTopico({ r }) {
   };
   return (
     <article className="item">
-      <p className="mudo peq">{e?.nome}, {r.n ? `${r.n + 1}ª revisão` : "1ª revisão"}</p>
-      <p><b>{k ? bib.topicos.get(k).t : "Matéria em geral"}</b></p>
+      <Onde e={e} />
+      <p><b>{k ? bib.topicos.get(k).t : "Matéria em geral"}</b> <span className="mudo peq">{r.n ? `${r.n + 1}ª revisão` : "1ª revisão"}</span></p>
       <div className="acoes">
         <button type="button" className="botao" onClick={() => dar(true)}>Lembrei</button><button type="button" className="botao claro" onClick={() => dar(false)}>Preciso rever</button>
         <button type="button" className="botao claro" onClick={() => abrirRegistro({ e: e.id, k, marca: k ? "c2" : "", t: "revisao" })}>Registrar questões</button>
@@ -50,13 +53,14 @@ function CartaoTopico({ r }) {
 }
 
 export function CartaoErro({ erro: e, revisar }) {
-  const { items, bib, avisar } = useApp();
+  const { items, bib, cargo: c, avisar } = useApp();
   const [ver, setVer] = useState(false);
   const dar = (lembrou) => { const x = responder(items[e.id], lembrou); gravar({ [e.id]: x }); avisar(x.next ? `Volta em ${bs(x.next)}` : "Erro dominado"); };
   const top = e.s !== "" && e.s != null ? bib.topicos.get(`${e.a}-${e.s}`)?.t : "";
   return (
     <article className="item">
-      <p className="mudo peq">{[bib.mapa.get(e.a)?.nome, top].filter(Boolean).join(", ")}</p>
+      <Onde {...origem(bib, c, e)} />
+      {top && <p className="mudo peq">{top}</p>}
       <p><b>{e.c}</b></p>
       {e.m && <p className="peq">Por que errei: {e.m}</p>}
       {(!revisar || ver) && <p className="regra">{e.r}</p>}
@@ -81,7 +85,7 @@ export function FormErro({ aoSalvar }) {
   };
   return (
     <form className="grade caixa" onSubmit={salvar}>
-      <Campo nome="Matéria" largo><select value={e.id} onChange={(x) => set({ e: x.target.value, k: "" })}>{c.materias.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></Campo>
+      <Campo nome="Matéria" largo><select value={e.id} onChange={(x) => set({ e: x.target.value, k: "" })}><OpcoesMateria mats={c.materias} /></select></Campo>
       <Campo nome="Tópico" largo><select value={f.k} onChange={(x) => set({ k: x.target.value })}><option value="">Matéria em geral</option>{e.top.map((k) => <option key={k} value={k}>{bib.topicos.get(k).t}</option>)}</select></Campo>
       <Campo nome="O que errei" largo><input value={f.c} maxLength={300} onChange={(x) => set({ c: x.target.value })} /></Campo>
       <Campo nome="Regra certa" largo><textarea value={f.r} maxLength={2000} onChange={(x) => set({ r: x.target.value })} /></Campo>
@@ -99,7 +103,7 @@ function Caderno() {
     <div className="colunas">
       <Cartao titulo="Registrar erro" texto="Volta para revisão em 1, 7 e 30 dias, em todos os concursos com essa matéria."><FormErro /></Cartao>
       <Cartao titulo="Erros registrados">
-        <Campo nome="Matéria"><select value={f} onChange={(x) => setF(x.target.value)}><option value="">Todas</option>{c.materias.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></Campo>
+        <Campo nome="Matéria"><select value={f} onChange={(x) => setF(x.target.value)}><option value="">Todas</option><OpcoesMateria mats={c.materias} /></select></Campo>
         {l.map((x) => <CartaoErro key={x.id} erro={x} />)}
         {!l.length && <Vazio>Nenhum erro registrado.</Vazio>}
       </Cartao>

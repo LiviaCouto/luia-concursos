@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
 import { AREAS, STATUS, ehData, hoje, linkSeguro, normal, novoId } from "../lib.js";
+import { NOMES_PARTES } from "../data/cargos.js";
 import { useCamada } from "../rota.js";
 import { Campo, Cartao, SairSemSalvar, Selo, useApp } from "../ui.jsx";
 
@@ -109,6 +110,7 @@ export default function FormConcurso({ inicial, fechar }) {
             {on && <>
               <div className="grade">
                 <Campo nome="Nome neste edital"><input value={e.nome} maxLength={120} onChange={(x) => mudarMat(e.id, { nome: x.target.value })} /></Campo>
+                <Campo nome="Parte da prova"><select value={e.parte || ""} onChange={(x) => mudarMat(e.id, { parte: x.target.value })}><option value="">Não informada</option>{NOMES_PARTES.map((p) => <option key={p}>{p}</option>)}</select></Campo>
                 <Campo nome="Questões na prova"><input type="number" min="0" inputMode="numeric" value={e.q ?? ""} onChange={(x) => mudarMat(e.id, { q: x.target.value ? Math.round(+x.target.value) : null })} /></Campo>
                 <Campo nome="Situação dos tópicos"><select value={e.conf || "edital"} onChange={(x) => mudarMat(e.id, { conf: x.target.value })}><option value="edital">Conferidos no edital</option><option value="conferir">Conferir no edital</option><option value="provavel">A confirmar no edital</option></select></Campo>
               </div>

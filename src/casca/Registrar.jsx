@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { gravar } from "../store.js";
 import { bs, hm, hoje, itens, lancar, novoId, num, semEstudo } from "../lib.js";
-import { Campo, Icone, Janela, Segmentos, Tempo, useApp } from "../ui.jsx";
+import { Campo, Icone, Janela, Onde, OpcoesMateria, Segmentos, Tempo, useApp } from "../ui.jsx";
 
 export const TIPOS = { teoria: "Teoria", questoes: "Questões", revisao: "Revisão", lei: "Lei seca", aula: "Videoaula" };
 
@@ -18,9 +18,9 @@ function useCronometro() {
   const [, bater] = useState(0), rodando = !!cron?.ini;
   useEffect(() => { if (!rodando) return; const i = setInterval(() => bater((x) => x + 1), 1000); return () => clearInterval(i); }, [rodando]);
   if (!cron) return null;
-  const ms = passado(cron), mat = todos.find((c) => c.id === cron.c)?.materias.find((e) => e.id === cron.e)?.nome || "Estudo", topico = (cron.k && bib.topicos.get(cron.k)?.t) || "";
+  const ms = passado(cron), e = todos.find((c) => c.id === cron.c)?.materias.find((x) => x.id === cron.e), mat = e?.nome || "Estudo", topico = (cron.k && bib.topicos.get(cron.k)?.t) || "";
   return {
-    ms, rodando, mat, topico, alvo: cron.alvo || 0,
+    ms, rodando, e, mat, topico, alvo: cron.alvo || 0,
     alternar: () => setCron(rodando ? { ...cron, acc: passado(cron), ini: null } : { ...cron, ini: Date.now() }),
     concluir: () => {
       const parado = { ...cron, acc: passado(cron), ini: null };
@@ -39,7 +39,7 @@ export function Cronometro() {
   if (!x) return null;
   return (
     <div className="cronometro" role="group" aria-label="Cronômetro de estudo">
-      <span><b role="timer">{relogio(x.ms)}</b><small>{x.topico || x.mat}</small></span><BotaoPausa x={x} /><button type="button" className="fim" onClick={x.concluir}>Salvar</button>
+      <span><b role="timer">{relogio(x.ms)}</b><small>{[x.e?.parte.replace("Conhecimentos ", ""), x.mat].filter(Boolean).join(", ")}</small>{x.topico && <small>{x.topico}</small>}</span><BotaoPausa x={x} /><button type="button" className="fim" onClick={x.concluir}>Salvar</button>
     </div>
   );
 }
@@ -52,9 +52,9 @@ export function CartaoCronometro({ sugestao }) {
       <div className="cron-tempo"><h2><Icone nome="timer" />Cronômetro</h2><b role="timer">{relogio(x ? x.ms : 0)}</b>
         {x && <small>{x.rodando ? "Contando" : "Pausado"}{x.alvo ? `, bloco de ${hm(x.alvo)}` : ""}</small>}
         {x?.alvo > 0 && <div className="trilho"><i className="terra" style={{ width: `${Math.min(100, x.ms / 600 / x.alvo)}%` }} /></div>}</div>
-      {x ? <div className="cron-info"><p><b>{x.mat}</b>{x.topico && <small>{x.topico}</small>}</p><div className="acoes"><BotaoPausa x={x} grande /><button type="button" className="botao" onClick={x.concluir}>Salvar estudo</button></div></div>
+      {x ? <div className="cron-info"><p><Onde e={x.e} nome={x.mat} />{x.topico}</p><div className="acoes"><BotaoPausa x={x} grande /><button type="button" className="botao" onClick={x.concluir}>Salvar estudo</button></div></div>
         : <div className="cron-info">
-          <Campo nome="Matéria"><select value={e.id} onChange={(v) => setF({ e: v.target.value, k: "" })}>{c.materias.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></Campo>
+          <Campo nome="Matéria"><select value={e.id} onChange={(v) => setF({ e: v.target.value, k: "" })}><OpcoesMateria mats={c.materias} /></select></Campo>
           <Campo nome="Tópico"><select value={k} onChange={(v) => setF({ e: e.id, k: v.target.value })}><option value="">Matéria em geral</option>{e.top.map((t) => <option key={t} value={t}>{bib.topicos.get(t).t}</option>)}</select></Campo>
           <button type="button" className="botao" onClick={iniciar}><Icone nome="tocar" />Iniciar</button>
         </div>}
@@ -94,7 +94,8 @@ export function RegistrarEstudo({ dados = {}, fechar }) {
     <Janela titulo={velho ? "Corrigir estudo" : "Adicionar estudo"} texto={`${c.orgao}, ${c.curto || c.cargo}`} fechar={fechar} cuidar>
       {!velho && !dados.cron && <Segmentos valor={caderno} mudar={setCaderno} opcoes={[[false, "Um estudo"], [true, "Caderno de questões"]]} />}
       {caderno ? <Caderno fechar={fechar} inicial={f.k || e.id} /> : <form className="grade" onSubmit={salvar} id="registrar">
-        <Campo nome="Matéria" largo><select value={e.id} onChange={(x) => set({ e: x.target.value, k: "", marca: "" })}>{c.materias.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}</select></Campo>
+        <p className="largo"><Onde e={e} /></p>
+        <Campo nome="Matéria" largo><select value={e.id} onChange={(x) => set({ e: x.target.value, k: "", marca: "" })}><OpcoesMateria mats={c.materias} /></select></Campo>
         <Campo nome="Tópico" largo><select value={f.k} onChange={(x) => set({ k: x.target.value, marca: x.target.value ? f.marca : "" })}><option value="">Matéria em geral</option>{e.top.map((k) => <option key={k} value={k}>{bib.topicos.get(k).t}</option>)}</select></Campo>
         <Campo nome="Tipo"><select value={f.t} onChange={(x) => set({ t: x.target.value })}>{velho && !velho.t && <option value="">Não informado</option>}{Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Campo>
         <Campo nome="Data"><input type="date" value={f.d} max={hoje()} onChange={(x) => set({ d: x.target.value })} /></Campo>
@@ -133,7 +134,7 @@ function Caderno({ fechar, inicial }) {
   return (
     <form id="caderno" onSubmit={salvar}>
       {l.map((x, i) => <div className="caderno-linha" key={i}>
-        <Campo nome="Assunto"><select value={x.k} onChange={(o) => set(i, { k: o.target.value })}>{c.materias.map((e) => <optgroup key={e.id} label={e.nome}><option value={e.id}>{e.nome}, em geral</option>{e.top.map((k) => <option key={k} value={k}>{bib.topicos.get(k).t}</option>)}</optgroup>)}</select></Campo>
+        <Campo nome="Assunto"><select value={x.k} onChange={(o) => set(i, { k: o.target.value })}>{c.materias.map((e) => <optgroup key={e.id} label={[e.parte, e.nome].filter(Boolean).join(": ")}><option value={e.id}>{e.nome}, em geral</option>{e.top.map((k) => <option key={k} value={k}>{bib.topicos.get(k).t}</option>)}</optgroup>)}</select></Campo>
         {n("Certas", x.c, (c) => set(i, { c }))}{n("Erradas", x.e, (e) => set(i, { e }))}
         {l.length > 1 && <button type="button" className="fechar" aria-label="Tirar assunto" onClick={() => setL(l.filter((_, j) => j !== i))}><Icone nome="fechar" /></button>}
       </div>)}

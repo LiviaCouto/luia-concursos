@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { aproveitamento, fraco, hm, itens, porTopico, progresso, topicosDe } from "../lib.js";
-import { Barras, Cartao, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
+import { Fragment, useState } from "react";
+import { aproveitamento, fraco, hm, itens, pl, porParte, porTopico, progresso, topicosDe } from "../lib.js";
+import { Barras, Cartao, Parte, Segmentos, Selo, Vazio, useApp } from "../ui.jsx";
 
 const CONF = { conferir: "Conferir tópicos no edital", provavel: "A confirmar no edital" };
 
@@ -23,7 +23,7 @@ function Topicos() {
       <Segmentos valor={ver} mudar={(v) => { setVer(v); setAberto(null); }} opcoes={[["todos", "Todos"], ["pend", "Pendentes"], ["fraco", `Pontos fracos${nFracos ? ` (${nFracos})` : ""}`]]} />
       {ver === "fraco" && !mats.length && <Cartao><Vazio>Nenhum tópico abaixo de {cf.minimo}% de acerto, contando os que têm 5 questões ou mais.</Vazio></Cartao>}
       {ver === "pend" && !mats.length && <Cartao><Vazio>Você já estudou todos os tópicos deste edital.</Vazio></Cartao>}
-      {mats.map((e) => {
+      {porParte(mats).map(([p, l]) => <Fragment key={p}>{p ? <h2 className="parte"><Parte nome={p} /><small>{pl(l.length, "matéria", "matérias")}</small></h2> : null}{l.map((e) => {
         const on = aberto === e.id || (ver === "fraco" && aberto === null), comuns = ativos.filter((x) => x.id !== c.id && x.materias.some((y) => y.top.some((k) => e.top.includes(k)))), links = [...new Map([...new Set([e.id, ...e.top.map((k) => bib.topicos.get(k).mat)])].flatMap((id) => bib.mapa.get(id)?.links || []).map((l) => [l[1], l])).values()];
         return (
           <section className="cartao materia" key={e.id}>
@@ -43,7 +43,7 @@ function Topicos() {
             </div>}
           </section>
         );
-      })}
+      })}</Fragment>)}
     </>
   );
 }
