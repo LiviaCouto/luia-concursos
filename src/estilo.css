@@ -248,8 +248,12 @@ summary { cursor: pointer; }
 .prova-ind .valor { font-size: 38px; line-height: 1.1; }
 .prova-ind .valor small { display: inline; font: 400 16px var(--corpo); color: #fff; }
 .faixa { display: grid; gap: 16px; }
-.faixa.com-frase { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
-.frase { display: grid; place-items: center; margin: 0 0 16px; padding: 20px; border-radius: 14px; background: var(--salvia); color: #fff; font: 600 17px/1.45 var(--titulo); text-align: center; text-wrap: balance; }
+.faixa.com-frase { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.frase { display: grid; place-content: center; gap: 12px; margin: 0 0 16px; padding: 20px; border-radius: 14px; background: var(--salvia); color: #fff; font: 600 17px/1.45 var(--titulo); text-align: center; text-wrap: balance; }
+.frase blockquote { margin: 0; }
+.frase figcaption { font: 400 14px/1.4 var(--font-body); text-wrap: balance; }
+.frase b { display: block; font-weight: 600; }
+.frase cite { font-style: normal; }
 .resumo { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 0 16px; }
 .resumo .cartao { position: relative; display: flex; flex-direction: column; min-height: 164px; }
 .resumo .r-rosca { grid-row: span 2; }

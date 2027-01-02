@@ -2,13 +2,13 @@ import { useState } from "react";
 import { aproveitamento, br, bs, chaveData, constancia, cronograma, DIAS, diaSemana, dif, emDias, hm, hoje, itens, lista, pertence, pertenceMateria, pl, progresso, resumo, semanaAtual, soma, somaLogs } from "../lib.js";
 import { Barra, Cartao, Ficha, Vazio, useApp } from "../ui.jsx";
 import { GraficoHoras, GraficoQuestoes, porTempo } from "../graficos.jsx";
-import { FRASES } from "../data/frases.js";
+import { INICIO_FRASES, fraseDoDia } from "../data/frases.js";
 
 const parte = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
 
 // Painel de números do Hoje. O que vem dentro (matérias do dia e revisões) fica entre os resumos e a tabela.
 export default function Numeros({ children }) {
-  const { items, cf, cargo: c, ir } = useApp(), h = hoje(), r = resumo(items, c), n = r.dias, sem = semanaAtual(items, r.logs), cons = constancia(items);
+  const { items, cf, cargo: c, ir } = useApp(), h = hoje(), r = resumo(items, c), n = r.dias, sem = semanaAtual(items, r.logs), cons = constancia(items), frase = fraseDoDia(dif(INICIO_FRASES, h));
   const feito = somaLogs(lista(items, "log").filter((l) => l.d === h).filter(pertence(c)));
   const datas = cronograma(c).filter((d) => d.ate >= h && !items[chaveData(c, d.id)]?.ok).slice(0, 4), nota = aproveitamento(r.total, false);
   const [ver, setVer] = useState("m"), dias7 = porTempo(r.logs, soma(h, -6)).dados;
@@ -28,7 +28,7 @@ export default function Numeros({ children }) {
           <div className="constancia" role="img" aria-label={`Estudo em ${cons.total} dos últimos 30 dias`}>{cons.dias.map((d) => <i key={d.d} className={d.s} title={`${bs(d.d)}: ${{ sim: "estudou", nao: "sem estudo", folga: "folga", hoje: "hoje", antes: "antes do plano" }[d.s]}`} />)}</div>
           <p className="legenda"><i className="sim" />Estudou<i className="nao" />Sem estudo<i className="folga" />Folga ou antes do plano</p>
         </Cartao>
-        {cf.frase && <blockquote className="frase">{FRASES[Math.abs(dif("2026-12-28", h)) % FRASES.length]}</blockquote>}
+        {cf.frase && <figure className="frase"><blockquote>{frase.f}</blockquote><figcaption><b>{frase.a}</b><cite>{frase.o}</cite></figcaption></figure>}
       </div>
 
       {children}
