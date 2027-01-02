@@ -96,7 +96,7 @@ export function Cabecalho({ titulo, texto }) {
   return (
     <>{volta}<header className="cabecalho">
       <div><h1>{titulo}</h1><p className="mudo">{texto}</p></div>
-      {cargo?.materias.length > 0 && <>{aba !== "hoje" && !cron && <button type="button" className="botao claro so-pc" onClick={() => ir("hoje")}><Icone nome="timer" />Cronômetro</button>}<button type="button" className="botao so-pc" onClick={() => abrirRegistro()}><Icone nome="mais" />Adicionar estudo</button></>}
+      {cargo?.materias.length > 0 && <>{aba !== "hoje" && !cron && <button type="button" className="botao claro so-pc" onClick={() => ir("hoje", "cron")}><Icone nome="timer" />Cronômetro</button>}<button type="button" className="botao so-pc" onClick={() => abrirRegistro()}><Icone nome="mais" />Adicionar estudo</button></>}
       <button type="button" className="pessoa" onClick={() => ir("ajustes")}>
         <span><b>{cf.nome || "Adicionar seu nome"}</b><small>Minhas preferências</small></span><i aria-hidden="true">{cf.nome ? iniciais(cf.nome) : <Icone nome="mais" />}</i>
       </button>

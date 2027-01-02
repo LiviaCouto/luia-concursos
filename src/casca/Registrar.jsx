@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { gravar } from "../store.js";
-import { bs, hm, hoje, itens, lancar, novoId, num, semEstudo } from "../lib.js";
+import { agendar, bs, hm, hoje, itens, lancar, novoId, num, semEstudo } from "../lib.js";
 import { Campo, Icone, Janela, Onde, OpcoesMateria, Segmentos, Tempo, useApp } from "../ui.jsx";
 
 export const TIPOS = { teoria: "Teoria", questoes: "Questões", revisao: "Revisão", lei: "Lei seca", aula: "Videoaula" };
@@ -26,7 +26,7 @@ function useCronometro() {
       const parado = { ...cron, acc: passado(cron), ini: null };
       setCron(parado);
       if (cron.c !== cargo?.id && todos.some((c) => c.id === cron.c && !c.arq)) trocar(cron.c);
-      abrirRegistro({ e: cron.e, k: cron.k, marca: cron.marca, m: Math.max(1, Math.round(parado.acc / 60000)), t: cron.t || (cron.marca === "c2" ? "revisao" : "teoria"), cron: true });
+      abrirRegistro({ e: cron.e, k: cron.k, junto: cron.junto, marca: cron.marca, m: Math.max(1, Math.round(parado.acc / 60000)), t: cron.t || (cron.marca === "c2" ? "revisao" : "teoria"), cron: true });
     },
   };
 }
@@ -82,6 +82,8 @@ export function RegistrarEstudo({ dados = {}, fechar }) {
     const m = {};
     if (velho) m[dados.id] = l;
     if (f.marca) m["top-" + f.k] = { ...items["top-" + f.k], [f.marca]: true };
+    // Tópicos curtos feitos no mesmo bloco ficam marcados e entram na revisão junto com o principal.
+    if (!velho && f.marca && f.k === dados.k) for (const k of dados.junto || []) { const j = k.lastIndexOf("-"); m["top-" + k] = { ...items["top-" + k], [f.marca]: true }; if (l.m || itens(l)) Object.assign(m, agendar(items, { ...l, a: k.slice(0, j), s: k.slice(j + 1), c: 0, e: 0, b: 0 })); }
     const salvou = itens(l) || l.m, mudouTopico = velho && (velho.a !== l.a || String(velho.s) !== String(l.s));
     if (mudouTopico) Object.assign(m, semEstudo(items, dados.id));
     const volta = salvou && (!velho || mudouTopico) && lancar(items, c, { [velho ? dados.id : "log-" + novoId()]: l }, m).volta;
@@ -101,6 +103,7 @@ export function RegistrarEstudo({ dados = {}, fechar }) {
         <Campo nome="Data"><input type="date" value={f.d} max={hoje()} onChange={(x) => set({ d: x.target.value })} /></Campo>
         <Tempo nome="Tempo" valor={f.m} mudar={(m) => set({ m })} />{n("Certas", "c")}{n("Erradas", "er")}{n("Em branco", "b")}
         <Campo nome="Marcar o tópico como" largo><select value={f.marca} onChange={(x) => set({ marca: x.target.value })}><option value="">Não marcar</option><option value="c1">Estudado</option><option value="c2">Revisado</option></select></Campo>
+        {!velho && f.k === dados.k && dados.junto?.length > 0 && <p className="mudo peq largo">Estudado no mesmo bloco: {dados.junto.map((k) => bib.topicos.get(k).t).join("; ")}.</p>}
         <div className="acoes largo"><button className="botao">{velho ? "Salvar correção" : "Salvar estudo"}</button>{dados.cron && <button type="button" className="botao claro perigo" onClick={() => { setCron(null); fechar(); }}>Descartar tempo</button>}</div>
       </form>}
     </Janela>

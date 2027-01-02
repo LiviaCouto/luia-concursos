@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { gravar, mudarCfg } from "../store.js";
-import { blocoDe, bs, cicloDe, DIAS, diaSemana, DIFICULDADE, ehData, hm, hoje, novaVolta, num, proximosDias, pularBloco, refazerCiclo, rotinaDe, soma } from "../lib.js";
+import { blocoDe, bs, cicloDe, DIAS, diaSemana, DIFICULDADE, ehData, hm, hoje, novaVolta, num, planoAteProva, proximosDias, pularBloco, refazerCiclo, rotinaDe, soma } from "../lib.js";
 import { Campo, Cartao, Onde, Segmentos, Tempo, useApp } from "../ui.jsx";
 
-import { dividirDia, FASES, faseEm, fasesDe } from "../metodo.js";
+import { dividirDia, FASES } from "../metodo.js";
 
 const ORDEM = [1, 2, 3, 4, 5, 6, 0];
 export default function Planejamento() {
@@ -46,8 +46,8 @@ export default function Planejamento() {
 }
 
 function PlanoProva() {
-  const { cargo: c, cf } = useApp();
-  const fases = fasesDe(c, cf.ini), fase = faseEm(c, cf.ini), med = cf.dias[new Date().getDay()] || cf.dias.find(Boolean) || 120, v = dividirDia(med, cf.bloco);
+  const { items, cargo: c, cf } = useApp();
+  const { prev, fases, fase } = planoAteProva(items, c), med = cf.dias[new Date().getDay()] || cf.dias.find(Boolean) || 120, v = dividirDia(med, cf.bloco);
   return (
       <Cartao titulo="Plano até a prova" icone="datas" texto={`Em ${hm(med)}: ${hm(v.rev)} de revisão, ${v.k} blocos de ${hm(v.m)} em matérias diferentes e ${hm(v.fim)} de fechamento. A cada seis dias estudados, um dia misto.`}>
         {fases.length ? <ol className="fases">{fases.map((f) => <li key={f.id} className={f.id === fase ? "agora" : ""} aria-current={f.id === fase ? "step" : undefined}><b>{FASES[f.id].nome}</b><small>{bs(f.de)} a {bs(f.ate)}{f.id === fase ? ", você está aqui" : ""}</small><span>{FASES[f.id].texto}</span></li>)}</ol>

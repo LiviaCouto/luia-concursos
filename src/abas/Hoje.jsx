@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { gravar } from "../store.js";
 import { aproveitamento, br, bs, chaveData, cicloDe, constancia, cronograma, DIAS, diaSemana, dif, emDias, hm, hoje, itens, lista, novaVolta, pertence, pertenceMateria, pl, planoDoDia, progresso, resumo, semanaAtual, soma, somaLogs } from "../lib.js";
-import { Barra, Cartao, Ficha, Icone, Onde, Vazio, useApp } from "../ui.jsx";
+import { Barra, Cartao, Ficha, Icone, Parte, Subtopicos, temSubtopicos, Vazio, useApp } from "../ui.jsx";
 import { GraficoHoras, GraficoQuestoes, porTempo } from "../graficos.jsx";
 import { CartaoCronometro } from "../casca/Registrar.jsx";
 import { FASES, passosDoBloco } from "../metodo.js";
@@ -10,19 +10,39 @@ import { FRASES } from "../data/frases.js";
 const parte = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : 0);
 
 export default function Hoje() {
-  const { avisos, items, bib, cf, cargo: c, ir, abrirRegistro, revisar, cron, setCron, avisar } = useApp();
+  const { avisos, items, bib, cf, cargo: c, ir, pedido, abrirRegistro, revisar, cron, setCron, avisar } = useApp();
   const h = hoje(), r = resumo(items, c), n = r.dias, p = planoDoDia(items, c, bib), sem = semanaAtual(items, r.logs), cons = constancia(items);
   const feito = somaLogs(lista(items, "log").filter((l) => l.d === h).filter(pertence(c)));
   const datas = cronograma(c).filter((d) => d.ate >= h && !items[chaveData(c, d.id)]?.ok).slice(0, 4), nota = aproveitamento(r.total, false);
   const [ver, setVer] = useState("m"), dias7 = porTempo(r.logs, soma(h, -6)).dados;
-  const comecar = (s) => { setCron({ c: c.id, e: s.e.id, k: s.k, marca: !s.k ? "" : s.rev ? "c2" : "c1", t: s.tipo || "", alvo: s.m || 0, acc: 0, ini: Date.now() }); avisar("Cronômetro iniciado"); };
-  const vez = p.sug.find((s) => !s.ok), registrar = (s) => abrirRegistro({ e: s.e.id, k: s.k, marca: !s.k ? "" : s.rev ? "c2" : "c1", t: s.tipo || (s.rev ? "revisao" : "teoria") });
+  const marca = (s) => (!s.k || s.parcial ? "" : s.rev ? "c2" : "c1"), dados = (s) => ({ e: s.e.id, k: s.k, junto: s.junto, marca: marca(s), t: s.tipo || (s.rev ? "revisao" : "teoria") });
+  const comecar = (s) => { setCron({ c: c.id, ...dados(s), alvo: s.m || 0, acc: 0, ini: Date.now() }); avisar("Cronômetro iniciado"); scrollTo({ top: 0, behavior: "smooth" }); };
+  const [numeros, setNumeros] = useState(() => localStorage.getItem("luia-numeros") === "1"), prev = p.prev;
   const cic = cf.modo === "ciclo" ? cicloDe(items, c) : null;
   if (!c.materias.length) return <Cartao titulo={c.orgao} texto={c.cargo}><Vazio>Este concurso ainda não tem matérias. <button type="button" className="link" onClick={() => ir("radar")}>Abra o Radar e toque em Editar</button> para incluir.</Vazio></Cartao>;
   return (
     <>
       {(avisos.novos.length > 0 || avisos.mudancas.length > 0) && <div className="faixa-alerta novidade"><Icone nome="avisos" /><span>{[avisos.novos.length && pl(avisos.novos.length, "novidade", "novidades"), avisos.mudancas.length && pl(avisos.mudancas.length, "mudança de data", "mudanças de data")].filter(Boolean).join(" e ")}</span><button type="button" className="botao claro" onClick={() => ir("avisos")}>Ver avisos</button></div>}
-      {!p.acabou && <CartaoCronometro sugestao={p.sug.find((s) => !s.ok) || p.sug[0]} />}
+      {cron && <CartaoCronometro />}
+      <section className="cartao dia">
+        <header><div><h2>Estudar hoje</h2>{!p.acabou && <p className="mudo">{p.antes ? `O plano começa em ${br(p.dia)}. Se quiser, já adiante.` : p.min ? `${hm(feito.m)} de ${hm(p.min)}` : "Hoje é folga na sua rotina."}</p>}</div><button type="button" className="botao claro" onClick={() => ir("planejamento")}>Ver plano</button></header>
+        {p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : p.misto ? <DiaMisto x={p.misto} /> : <>
+          {revisar > 0 && <div className="antes-de"><span>Comece pela revisão: {pl(revisar, "item", "itens")}, {hm(p.divisao?.rev || 10)}</span><button type="button" className="botao claro" onClick={() => ir("revisoes")}>Revisar</button></div>}
+          <div className="blocos-dia">{p.sug.map((s, i) => <article key={s.e.id} className={s.ok ? "bloco-dia ok" : "bloco-dia"}>
+            <div className="topo"><b className="n">{s.ok ? "✓" : i + 1}</b><Parte nome={s.e.parte} /></div>
+            <h3>{s.e.nome}</h3>
+            <p className="assunto">{s.t}{s.junto.map((k) => <span key={k}>{bib.topicos.get(k).t}</span>)}</p>
+            <p className="mudo peq">{[s.f ? `${hm(s.f)} de ${hm(s.alvo)}` : hm(s.alvo), s.ok ? "feito" : s.nota].filter(Boolean).join(", ")}</p>
+            {!s.ok && (cron ? <button type="button" className="botao claro" onClick={() => abrirRegistro(dados(s))}>Registrar</button> : <button type="button" className="botao" onClick={() => comecar(s)}><Icone nome="tocar" />Começar</button>)}
+            {[s.k, ...s.junto].some((k) => temSubtopicos(k, c)) && <details><summary>Subtópicos do edital</summary>{[s.k, ...s.junto].filter((k) => temSubtopicos(k, c)).map((k) => <Subtopicos key={k} k={k} c={c} />)}</details>}
+            {!s.ok && s.alvo >= 15 && <details><summary>Como estudar este bloco</summary><ol className="roteiro">{passosDoBloco(s.alvo, s.tipo, p.fase).map(([m, t]) => <li key={t}><b>{m} min</b>{t}</li>)}</ol>{!cron && <button type="button" className="link" onClick={() => abrirRegistro(dados(s))}>Registrar sem cronômetro</button>}</details>}
+          </article>)}</div>
+        </>}
+        {cic?.fim && !p.acabou && <Vazio>Você fechou a volta {cic.v} do ciclo. <button type="button" className="link" onClick={() => gravar(novaVolta(items, c))}>Começar a próxima</button></Vazio>}
+      </section>
+      {prev.limite && !p.acabou && <p className="prazo">{prev.completo ? <b>Edital completo, {prev.total} de {prev.total} tópicos.</b> : prev.cabe ? <><b>Edital completo até {bs(prev.fim)}, {prev.feitos} de {prev.total} tópicos.</b>{prev.juntar > 1 ? ` Para dar tempo até ${bs(prev.limite)}, alguns blocos juntam tópicos curtos.` : ""}</> : <><b>{prev.feitos} de {prev.total} tópicos.</b> Nem tudo cabe até {bs(prev.limite)}. Aumente o tempo em Planejamento ou siga a ordem do plano.</>}</p>}
+      {!p.acabou && !cron && <details className="mais" open={pedido === "cron" || undefined}><summary>Estudar outra matéria com cronômetro</summary><CartaoCronometro /></details>}
+      <details className="mais" open={numeros} onToggle={(ev) => { const o = ev.currentTarget.open; setNumeros(o); localStorage.setItem("luia-numeros", o ? "1" : "0"); }}><summary>Meus números, datas e metas</summary>
       <div className="indicadores">
         <section className="indicador prova-ind"><h2>{c.orgao}</h2>
           <p className="valor">{n == null ? (c.status === "aguardando" ? "Aguardando edital" : "Sem data") : n > 1 ? <>{n} <small>dias para a prova</small></> : n === 1 ? "A prova é amanhã" : n === 0 ? "A prova é hoje" : "Prova realizada"}</p>
@@ -42,18 +62,6 @@ export default function Hoje() {
 
       <div className="painel">
         <div>
-          <Cartao titulo="Estudar hoje" texto={p.acabou ? "" : p.antes ? `O plano começa em ${br(p.dia)}. Se quiser, já adiante.` : p.min ? `${p.fases.length ? `${FASES[p.fase].nome}. ` : ""}${hm(feito.m)} de ${hm(p.min)} e ${itens(feito)} de ${p.itens} questões.` : "Hoje é folga na sua rotina."} acao={<button type="button" className="botao claro" onClick={() => ir("planejamento")}>Ver plano</button>}>
-            {p.acabou ? <Vazio>A prova já passou. Acompanhe os resultados em Datas.</Vazio> : p.misto ? <DiaMisto x={p.misto} /> : <>
-            {!p.antes && p.divisao && <div className="linha passo ponta"><span><b>Revisão</b><small>{hm(p.divisao.rev)}, {revisar ? `${pl(revisar, "item", "itens")} na fila` : "nada na fila hoje, comece pelo bloco 1"}</small></span>{revisar > 0 && <button type="button" className="botao claro" onClick={() => ir("revisoes")}>Revisar</button>}</div>}
-            {p.sug.map((s, i) => <div className={s.ok ? "linha passo ok" : "linha passo"} key={s.k || s.e.id}>{s.alvo > 0 && <b className="n">{s.ok ? "✓" : i + 1}</b>}<span><Onde e={s.e} />{s.ok ? "Feito hoje" : s.t}<small>{[s.alvo && (s.f ? `${hm(s.f)} de ${hm(s.alvo)}` : hm(s.alvo)), s.ok ? "" : s.nota || (s.rev && "revisão")].filter(Boolean).join(", ")}</small></span>
-              {!s.ok && <div className="acoes">{!cron && <button type="button" className="botao claro quadrado" aria-label={`Iniciar cronômetro: ${s.t}`} onClick={() => comecar(s)}><Icone nome="tocar" /></button>}<button type="button" className="botao claro" onClick={() => registrar(s)}>Registrar</button></div>}
-              {s === vez && s.alvo >= 15 && <ol className="roteiro" aria-label="Como fazer este bloco">{passosDoBloco(s.alvo, s.tipo, p.fase).map(([m, t]) => <li key={t}><b>{m} min</b>{t}</li>)}</ol>}</div>)}
-            {p.divisao && <div className="linha passo ponta"><span><b>Fechamento</b><small>{hm(p.divisao.fim)}, registrar o que fez e olhar os erros do dia</small></span></div>}
-            {p.por && <p className="mudo peq">{p.por}</p>}</>}
-            {!p.acabou && cic?.fim && <Vazio>Você fechou a volta {cic.v} do ciclo. <button type="button" className="link" onClick={() => gravar(novaVolta(items, c))}>Começar a próxima</button></Vazio>}
-            {!p.acabou && !p.misto && cic && !cic.fim && <p className="mudo peq">Se pular um dia, você continua daqui.</p>}
-            {p.ritmo && p.fase === "base" && <p className="mudo peq">Com {pl(p.ritmo.dia, "tópico novo", "tópicos novos")} por dia, {p.ritmo.cabe === false ? "nem todo o edital cabe antes da prova. O plano dá mais espaço às matérias de maior peso." : `você fecha a primeira passada até ${bs(p.ritmo.ate)}.${p.ritmo.previsto < p.ritmo.ate ? " Junte tópicos curtos no mesmo bloco para adiantar." : ""}`}</p>}
-          </Cartao>
           <Cartao titulo="Matérias" acao={<button type="button" className="botao claro" onClick={() => ir("conteudo")}>Ver tópicos</button>}>
             <table className="materias"><thead><tr><th>Matéria</th><th>Horas</th><th>Questões</th><th>{c.saldo ? "Saldo" : "Acerto"}</th><th>Estudado</th></tr></thead>
               <tbody>{c.materias.map((e) => { const o = somaLogs(r.logs.filter(pertenceMateria(e))), g = progresso(items, e.top), a = aproveitamento(o, c.saldo); return <tr key={e.id}><td>{e.nome}{e.parte && <small>{e.parte}</small>}</td><td>{hm(o.m)}</td><td>{itens(o)}</td><td>{a == null ? "—" : `${a}%`}</td><td><span className="mini"><span className="trilho"><i style={{ width: `${g.p1}%` }} /></span>{g.p1}%</span></td></tr>; })}</tbody></table>
@@ -73,6 +81,7 @@ export default function Hoje() {
           </Cartao>
         </div>
       </div>
+      </details>
     </>
   );
 }

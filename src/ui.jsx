@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { itensDoEdital, partesDaLei } from "./data/subtopicos.js";
 import { AREAS, porParte } from "./lib.js";
 import { useCamada } from "./rota.js";
 
@@ -25,6 +26,18 @@ export function OpcoesMateria({ mats }) {
   const op = (l) => l.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>), g = porParte(mats);
   return g.some(([p]) => p) ? g.map(([p, l]) => <optgroup key={p} label={p || "Outras matérias"}>{op(l)}</optgroup>) : op(mats);
 }
+// Subtópicos com a numeração e o texto do edital. Para lei citada sem detalhe, mostra as partes da lei.
+export function Subtopicos({ k, c }) {
+  const l = k ? itensDoEdital(k, c) : [], lei = k ? partesDaLei(k) : [];
+  return (
+    <div className="edital">
+      {l.map((x) => <div key={x.n}><p><b>{x.n}</b>{x.t}</p>{x.sub.length > 0 && <ul>{x.sub.map((s) => <li key={s.n}><b>{s.n}</b>{s.t}</li>)}</ul>}</div>)}
+      {lei.length > 0 && <div><p className="lei">Partes da lei, para dividir o estudo</p><ul>{lei.map((s) => <li key={s}>{s}</li>)}</ul></div>}
+      {!l.length && !lei.length && <p className="mudo">O edital não detalha este tópico.</p>}
+    </div>
+  );
+}
+export const temSubtopicos = (k, c) => itensDoEdital(k, c).length + partesDaLei(k).length > 0;
 export const Vazio = ({ children }) => <p className="vazio">{children}</p>;
 export const Campo = ({ nome, largo, children }) => <label className={largo ? "campo largo" : "campo"}><span>{nome}</span>{children}</label>;
 
